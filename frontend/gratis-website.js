@@ -69,7 +69,7 @@
     setStatus(t('fw_sending'), 'info');
 
     try {
-      const response = await fetch('https://branchdb.onrender.com/api/free-site', {
+      const response = await fetch('/api/free-site', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

@@ -37,6 +37,19 @@ const port = process.env.PORT || 3000;
 // so the session cookie's `secure` flag silently drops the cookie entirely.
 app.set("trust proxy", 1);
 
+// Send visitors who land on the raw Render hostname (old bookmarks, old email
+// links) to branch.nu, so clients only ever see our own domain. Page loads
+// only — API calls, webhooks and health checks must not be redirected.
+app.use((request, response, next) => {
+  const isPageLoad = request.method === "GET" || request.method === "HEAD";
+  const isMachinePath = request.path.startsWith("/api/") || request.path.startsWith("/webhooks/");
+  const targetIsRender = new URL(config.appBaseUrl()).hostname.endsWith(".onrender.com");
+  if (isPageLoad && !isMachinePath && !targetIsRender && request.hostname.endsWith(".onrender.com")) {
+    return response.redirect(301, `${config.appBaseUrl()}${request.originalUrl}`);
+  }
+  next();
+});
+
 app.use(cors());
 
 // Global Middleware

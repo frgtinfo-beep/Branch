@@ -58,7 +58,7 @@
     setStatus(t('form_sending'), 'info');
 
     try {
-      const response = await fetch('https://branchdb.onrender.com/api/contact', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
