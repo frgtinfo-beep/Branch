@@ -20,6 +20,8 @@ const { users } = require("../db");
 
 // Rahel Gibrhiwet is HR — bestuur role, so she can see (read-only) the
 // board-only company profile fields on top of normal Teamlid access.
+// Joël is our jurist — jurist role: tasks, calendar and clients (including
+// contracts), nothing else.
 const INITIAL_ROSTER = [
   { name: "Anthony Ilori", email: "anthony@branch.nu", role: "admin" },
   { name: "Aquilla", email: "aquilla@branch.nu", role: "admin" },
@@ -30,6 +32,7 @@ const INITIAL_ROSTER = [
   { name: "Ties Dekker", email: "ties@branch.nu", role: "teamlid" },
   { name: "Ali Tahir", email: "ali@branch.nu", role: "teamlid" },
   { name: "Faith Osagie", email: "faith@branch.nu", role: "teamlid" },
+  { name: "Joël", email: "joel@branch.nu", role: "jurist" },
 ];
 
 function parseArgs(argv) {
@@ -97,8 +100,8 @@ async function main() {
     );
     process.exit(1);
   }
-  if (!["admin", "teamlid", "bestuur"].includes(role)) {
-    console.error('role must be one of "admin", "teamlid", "bestuur"');
+  if (!["admin", "teamlid", "bestuur", "jurist"].includes(role)) {
+    console.error('role must be one of "admin", "teamlid", "bestuur", "jurist"');
     process.exit(1);
   }
 

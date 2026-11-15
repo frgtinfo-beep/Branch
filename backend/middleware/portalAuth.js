@@ -32,4 +32,15 @@ function requireRole(...allowedRoles) {
   };
 }
 
-module.exports = { requirePortalPage, requirePortalApi, requireRole };
+// Page variant of requireRole: people without access are sent back to the
+// portal home instead of being shown a JSON error.
+function requirePageRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (allowedRoles.includes(req.session.portalUser.role)) {
+      return next();
+    }
+    res.redirect("/portal");
+  };
+}
+
+module.exports = { requirePortalPage, requirePortalApi, requireRole, requirePageRole };

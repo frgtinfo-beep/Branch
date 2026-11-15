@@ -223,11 +223,11 @@ ${PORTAL_SCRIPT}
       }
     }
 
-    // contractFile is only ever present in the API response for admin/bestuur
+    // contractFile is only ever present in the API response for admin/bestuur/jurist
     // (server-side projection) — same sensitivity class as board info, so the
     // whole card stays hidden for anyone else rather than showing an empty
     // "no contract" placeholder that implies access.
-    if (ROLE === "admin" || ROLE === "bestuur") {
+    if (ROLE === "admin" || ROLE === "bestuur" || ROLE === "jurist") {
       document.getElementById("contract-card").hidden = false;
       renderContract();
     }

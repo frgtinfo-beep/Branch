@@ -6,7 +6,7 @@ const { requirePortalApi, requireRole } = require("../../middleware/portalAuth")
 
 const router = express.Router();
 
-const VALID_ROLES = new Set(["admin", "teamlid", "bestuur"]);
+const VALID_ROLES = new Set(["admin", "teamlid", "bestuur", "jurist"]);
 
 function publicUser(user) {
   return {
