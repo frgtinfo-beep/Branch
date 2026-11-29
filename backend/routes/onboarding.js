@@ -4,9 +4,34 @@ const { config } = require("../config/env");
 const { createCustomer, createFirstPayment, getPayment } = require("../services/mollieService");
 const { applyFirstPaymentResult } = require("../services/mandateService");
 const { onboardingPage, onboardingResultPage } = require("../views/onboardingPage");
-const { onboardingTokenMatches, onboardingPath } = require("../utils/onboardingTokens");
+const { onboardingTokenMatches, onboardingLinkOpen, onboardingPath } = require("../utils/onboardingTokens");
 
 const router = express.Router();
+
+// The URL carries a secret: keep it out of caches, search engines, referrers
+// and other sites' frames.
+router.use((req, res, next) => {
+  res.set({
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "frame-ancestors 'none'",
+  });
+  next();
+});
+
+function sendClosed(res, client) {
+  res.status(410).send(
+    onboardingResultPage({
+      client,
+      success: false,
+      retry: false,
+      heading: "This link is no longer active",
+      message: "It has already been used or has expired. Ask Branch for a new link if you still need one.",
+    }),
+  );
+}
 
 // A wrong or missing token gets the same 404 as an unknown client, so the
 // response doesn't reveal which client_ids exist.
@@ -23,12 +48,22 @@ async function findClientOr404(req, res) {
 router.get("/:clientId", async (req, res) => {
   const client = await findClientOr404(req, res);
   if (!client) return;
-  res.send(onboardingPage({ client, cancelled: req.query.cancelled === "1" }));
+  if (!onboardingLinkOpen(client)) return sendClosed(res, client);
+  res.send(onboardingPage({ client, token: req.query.token, cancelled: req.query.cancelled === "1" }));
 });
 
+// POST, so email scanners and link previews that follow links can't start a
+// payment. Older copies of the page linked here with GET.
 router.get("/:clientId/start", async (req, res) => {
   const client = await findClientOr404(req, res);
   if (!client) return;
+  res.redirect(303, onboardingPath(client, req.query.token));
+});
+
+router.post("/:clientId/start", async (req, res) => {
+  const client = await findClientOr404(req, res);
+  if (!client) return;
+  if (!onboardingLinkOpen(client)) return sendClosed(res, client);
 
   try {
     const clientsCol = await clients();
@@ -47,7 +82,7 @@ router.get("/:clientId/start", async (req, res) => {
       clientId: client.client_id,
       currency: client.currency,
       description: `Branch — Direct Debit authorization for ${client.name}`,
-      redirectUrl: `${config.appBaseUrl()}${onboardingPath(client, "/callback")}`,
+      redirectUrl: `${config.appBaseUrl()}${onboardingPath(client, req.query.token, "/callback")}`,
       webhookUrl: config.mollie.webhookUrl(),
     });
 
@@ -68,7 +103,7 @@ router.get("/:clientId/start", async (req, res) => {
     console.log(
       JSON.stringify({
         at: new Date().toISOString(),
-        route: "GET /onboarding/:clientId/start",
+        route: "POST /onboarding/:clientId/start",
         client_id: client.client_id,
         mollie_customer_id: customerId,
         mollie_payment_id: payment.id,
@@ -99,10 +134,11 @@ router.get("/:clientId/callback", async (req, res) => {
       return res.send(
         onboardingResultPage({
           client,
+          token: req.query.token,
           success: true,
           heading: "Authorization received",
           message:
-            "Thanks — your SEPA Direct Debit mandate is set up. Branch's monthly fees will be collected from this bank account.",
+            "Thanks — your SEPA Direct Debit mandate is set up. Branch's monthly invoices will be collected from this bank account.",
         }),
       );
     }
@@ -111,6 +147,7 @@ router.get("/:clientId/callback", async (req, res) => {
       return res.send(
         onboardingResultPage({
           client,
+          token: req.query.token,
           success: false,
           heading: "Authorization cancelled",
           message: "The authorization was cancelled or did not complete. You can try again.",
@@ -121,6 +158,7 @@ router.get("/:clientId/callback", async (req, res) => {
     return res.send(
       onboardingResultPage({
         client,
+        token: req.query.token,
         success: false,
         heading: "Still processing",
         message: "We haven't received confirmation from your bank yet. Please check back in a few minutes.",

@@ -86,6 +86,8 @@ router.get("/portal/clients", requirePortalPage, (req, res) => {
 });
 
 router.get("/portal/clients/:id", requirePortalPage, (req, res) => {
+  // The id is written into the page's script, so only a real id may reach it.
+  if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.redirect("/portal/clients");
   res.send(clientDetailPage(req.session.portalUser, req.params.id));
 });
 

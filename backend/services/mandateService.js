@@ -39,7 +39,15 @@ async function applyFirstPaymentResult(client, payment) {
     }
     await clientsCol.updateOne(
       { _id: client._id },
-      { $set: { mollie_mandate_id: mandate.id, mandate_status: mandateStatus, updated_at: new Date() } },
+      {
+        $set: {
+          mollie_mandate_id: mandate.id,
+          mandate_status: mandateStatus,
+          // Closes the link. A rejected mandate leaves it open to try again.
+          ...(mandateStatus === "failed" ? {} : { onboarding_used_at: new Date() }),
+          updated_at: new Date(),
+        },
+      },
     );
     return { outcome: OUTCOME_BY_MANDATE_STATUS[mandateStatus], mandateStatus };
   }

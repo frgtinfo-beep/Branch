@@ -18,7 +18,7 @@ require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const { clients } = require("../db");
 const { generateApiKey, hashApiKey } = require("../utils/apiKeys");
-const { generateOnboardingToken, onboardingPath } = require("../utils/onboardingTokens");
+const { newOnboardingLink, onboardingPath } = require("../utils/onboardingTokens");
 
 function parseArgs(argv) {
   const args = {};
@@ -48,7 +48,13 @@ async function main() {
   const clientsCol = await clients();
   const existing = await clientsCol.findOne({ client_id: clientId });
 
+  if (existing && existing.billing_type === "fixed_monthly") {
+    console.error("This client pays a fixed monthly amount; this script only handles per-transaction clients.");
+    process.exit(1);
+  }
+
   const update = {
+    billing_type: "per_transaction",
     name,
     billing_email: email,
     fee_amount: Number(fee),
@@ -58,8 +64,14 @@ async function main() {
   };
   if (args["address"]) update.address_lines = args["address"].split("|").map((line) => line.trim()).filter(Boolean);
   if (args["savings"]) update.savings_per_transaction = Number(args["savings"]);
-  // Backfills clients created before onboarding links had a token.
-  update.onboarding_token = (existing && existing.onboarding_token) || generateOnboardingToken();
+  // Only made when there is none: an existing client's link is replaced from
+  // /admin, so updating a fee can't quietly invalidate a link already sent.
+  let linkPath = null;
+  if (!existing || (!existing.onboarding_token && !existing.onboarding_token_hash)) {
+    const { token, fields } = newOnboardingLink();
+    Object.assign(update, fields);
+    linkPath = onboardingPath({ client_id: clientId }, token);
+  }
 
   let apiKey = null;
   if (!existing) {
@@ -81,7 +93,9 @@ async function main() {
     console.log(apiKey);
   }
   console.log(
-    `\nOnboarding link: ${process.env.APP_BASE_URL || "<APP_BASE_URL>"}${onboardingPath({ client_id: clientId, onboarding_token: update.onboarding_token })}`,
+    linkPath
+      ? `\nOnboarding link (shown once): ${process.env.APP_BASE_URL || "<APP_BASE_URL>"}${linkPath}`
+      : "\nThe existing onboarding link is unchanged. Make a new one from /admin if needed.",
   );
 
   process.exit(0);

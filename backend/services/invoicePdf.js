@@ -79,6 +79,7 @@ function renderInvoicePdf(invoice) {
     doc.on("error", reject);
 
     const period = nlPeriod(invoice.first_day, invoice.last_day);
+    const fixed = invoice.billing_type === "fixed_monthly";
     const savingsPer = invoice.savings_cents_per_transaction || 0;
 
     // --- Page 1 ---
@@ -126,11 +127,11 @@ function renderInvoicePdf(invoice) {
     y += 13;
     doc.moveTo(MARGIN, y).lineTo(MARGIN + W, y).lineWidth(0.75).strokeColor(INK).stroke();
     y += 9;
-    body(doc, `Transactievergoeding ${period}`, cx[0], y, { width: cw[0] - 10 });
-    body(doc, String(invoice.transaction_count), cx[1], y, { width: cw[1], align: "right" });
+    body(doc, `${fixed ? "Vast maandbedrag" : "Transactievergoeding"} ${period}`, cx[0], y, { width: cw[0] - 10 });
+    body(doc, fixed ? "1" : String(invoice.transaction_count), cx[1], y, { width: cw[1], align: "right" });
     body(doc, eur(invoice.fee_cents), cx[2], y, { width: cw[2], align: "right" });
     body(doc, eur(invoice.subtotal_cents), cx[3], y, { width: cw[3], align: "right" });
-    body(doc, "Vaste vergoeding per verwerkte transactie. Specificatie per dag op pagina 2.", cx[0], y + 15, {
+    body(doc, fixed ? "Vast bedrag per maand, vooraf gefactureerd." : "Vaste vergoeding per verwerkte transactie. Specificatie per dag op pagina 2.", cx[0], y + 15, {
       width: cw[0] - 10, size: 8.5, color: MUTED,
     });
     y = doc.y + 10;
@@ -184,6 +185,10 @@ function renderInvoicePdf(invoice) {
       );
     }
     footer(doc, 1);
+    if (fixed) {
+      doc.end();
+      return;
+    }
 
     // --- Page 2: daily specification ---
     doc.addPage({ size: "A4", margin: 0 });

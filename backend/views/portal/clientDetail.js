@@ -157,7 +157,7 @@ ${portalNav({ active: "clients", role, name })}
 ${PORTAL_SCRIPT}
 <script>
   const ROLE = ${JSON.stringify(role)};
-  const CLIENT_ID = ${JSON.stringify(clientId)};
+  const CLIENT_ID = ${JSON.stringify(clientId).replace(/</g, "\\u003c")};
   const IS_ADMIN = ROLE === "admin";
   let profile = null;
 

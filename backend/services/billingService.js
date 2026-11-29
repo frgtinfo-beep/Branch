@@ -3,7 +3,8 @@ const { config } = require("../config/env");
 const { createRecurringPayment, findPaymentForBillingRun } = require("./mollieService");
 const { refreshMandateStatus } = require("./mandateService");
 const { sendInvoiceEmail } = require("./emailService");
-const { nextInvoiceNumber, buildInvoiceSnapshot, localDay } = require("./invoiceService");
+const { nextInvoiceNumber, buildInvoiceSnapshot, buildFixedInvoiceSnapshot, localDay } = require("./invoiceService");
+const { billingTypeOf } = require("./clientService");
 const { renderInvoicePdf } = require("./invoicePdf");
 const { flagForManualFollowUp } = require("./alertService");
 const { localCalendarDate, addLocalDays, toLocalNoon } = require("../utils/dates");
@@ -87,11 +88,16 @@ async function sendInvoices({ collectionDate, now = new Date() }) {
         continue;
       }
 
-      const txns = await uninvoicedTransactionsFor(client.client_id);
-      if (txns.length === 0) continue;
+      const fixed = billingTypeOf(client) === "fixed_monthly";
+      // A fixed-price client owes nothing until they've signed a mandate.
+      if (fixed && !client.mollie_mandate_id) continue;
+      const txns = fixed ? [] : await uninvoicedTransactionsFor(client.client_id);
+      if (!fixed && txns.length === 0) continue;
 
       const number = await nextInvoiceNumber(localCalendarDate(now).year);
-      const invoice = buildInvoiceSnapshot({ client, txns, number, invoiceDate: now });
+      const invoice = fixed
+        ? buildFixedInvoiceSnapshot({ client, number, invoiceDate: now, collectionDate })
+        : buildInvoiceSnapshot({ client, txns, number, invoiceDate: now });
 
       const run = await upsertBillingRun({
         clientId: client.client_id,
