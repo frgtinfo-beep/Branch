@@ -12,6 +12,7 @@ const SITES = [
   { id: "okure", name: "Okuré Zorggroep & Solutions", url: "https://www.okurezorggroepsolutions.nl" },
   { id: "primecuts", name: "PrimeCuts", url: "https://primecutsnl.com" },
   { id: "freshfadez", name: "Fresh Fadez", url: "https://freshfadezstudios.nl" },
+  { id: "brivaro", name: "Brivaro Bemiddeling", url: "https://brivarobemiddeling.nl" },
   { id: "niceshowcase", name: "The N.I.C.E. Showcase", url: "https://theniceshowcase.com" },
   { id: "thommyfranklin", name: "Thommy Franklin", url: "" },
   { id: "branchesbibleclub", name: "Branches Bible Club", url: "https://anth-05.github.io/branchesbibleclub/" },
