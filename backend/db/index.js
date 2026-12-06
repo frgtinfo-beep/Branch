@@ -144,6 +144,9 @@ async function ensureIndexes() {
     // Calendar range queries: events overlapping [from, to)
     eventsCol.createIndex({ start: 1, end: 1 }),
     analyticsCol.createIndex({ day: 1, type: 1 }),
+    analyticsCol.createIndex({ site: 1, day: 1, type: 1 }),
+    // Events from before multi-site analytics all came from branch.nu
+    analyticsCol.updateMany({ site: { $exists: false } }, { $set: { site: "branch" } }),
     registrationsCol.createIndex({ createdAt: -1 }),
     registrationsCol.createIndex({ status: 1, createdAt: -1 }),
     // Retention: raw analytics are deleted automatically after ~13 months

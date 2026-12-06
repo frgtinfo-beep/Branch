@@ -5,6 +5,7 @@ const session = require("express-session");
 const { ObjectId } = require("mongodb");
 const nodemailer = require("nodemailer");
 const { escapeHtml } = require("./utils/html");
+const { securityHeaders, sanitizeBody, rateLimit, errorHandler } = require("./middleware/security");
 
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
@@ -30,6 +31,7 @@ const analyticsRouter = require("./routes/analytics");
 const registrationsRouter = require("./routes/registrations");
 
 const app = express();
+app.disable("x-powered-by");
 const port = process.env.PORT || 3000;
 
 // Render (and most PaaS hosts) terminate TLS at their edge and forward plain
@@ -50,21 +52,44 @@ app.use((request, response, next) => {
   next();
 });
 
-app.use(cors());
+app.use(securityHeaders);
+
+// Cross-origin access only where other sites genuinely need it: the analytics
+// collector (site-analytics.js runs on client websites) and the transactions
+// API (client booking sites). Everything else — portal, admin, forms — is
+// same-origin only, so other websites can't read its responses.
+const publicCors = cors({ origin: "*", methods: ["GET", "POST", "OPTIONS"] });
+app.use("/api/collect", publicCors);
+app.use("/api/transactions", publicCors);
 
 // Global Middleware
-app.use(cors({ origin: "*", methods: ["GET", "POST", "OPTIONS"] }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "100kb" }));
+// Flat form fields only: nested objects from form posts aren't needed anywhere.
+app.use(express.urlencoded({ extended: false, limit: "100kb" }));
+app.use(sanitizeBody);
 app.use(
   session({
     secret: config.sessionSecret(),
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" },
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      // The browser forgets the cookie after a day; the admin (8 h) and
+      // portal (12 h) logins also expire on the server before that.
+      maxAge: 24 * 60 * 60 * 1000,
+    },
   }),
 );
-app.use(express.static(path.join(__dirname, "..", "frontend")));
+app.use(express.static(path.join(__dirname, "..", "frontend"), { dotfiles: "deny" }));
+
+// Public forms send email, so cap how often one address can submit them —
+// otherwise a bot could flood our inbox or use the confirmation email to spam
+// strangers.
+const formLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message: "Too many submissions. Please try again later." });
+app.use("/api/contact", formLimit);
+app.use("/api/free-site", formLimit);
 
 app.use("/api/transactions", transactionsRouter);
 app.use("/onboarding", onboardingRouter);
@@ -131,6 +156,11 @@ app.post("/api/contact", async (request, response) => {
     }
     if (!EMAIL_PATTERN.test(email)) {
         return response.status(400).json({ success: false, error: "A valid email address is required" });
+    }
+    const tooLong = [[name, 200], [email, 200], [company, 200], [projectType, 100], [budget, 100], [message, 5000]]
+        .some(([value, max]) => value != null && String(value).length > max);
+    if (tooLong) {
+        return response.status(400).json({ success: false, error: "One of the fields is too long" });
     }
 
     const safeName = escapeHtml(name);
@@ -248,6 +278,12 @@ app.post("/api/contact", async (request, response) => {
     }
 });
 
+
+// Unknown API routes get JSON, not Express's default HTML page.
+app.use("/api", (request, response) => response.status(404).json({ error: "Not found" }));
+
+// Must be last: catches every error so no stack trace reaches the browser.
+app.use(errorHandler);
 
 // Start Server
 async function start() {

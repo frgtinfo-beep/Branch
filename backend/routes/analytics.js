@@ -15,6 +15,7 @@ const express = require("express");
 const { analytics, settings } = require("../db");
 const { requirePortalPage, requirePortalApi, requireRole } = require("../middleware/portalAuth");
 const { analyticsPage } = require("../views/portal/analytics");
+const { SITES, SITE_IDS } = require("../config/sites");
 
 const router = express.Router();
 
@@ -22,10 +23,13 @@ const TIME_ZONE = "Europe/Amsterdam";
 const SALT_DOC_ID = "analyticsSalt";
 const BOT_PATTERN = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|curl|wget|python|axios|node-fetch/i;
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", ""];
-// Names the site script is allowed to send; anything else is dropped
+// Names the site scripts are allowed to send; anything else is dropped.
+// The first group comes from branch.nu's own analytics.js, the second from
+// site-analytics.js on client websites.
 const EVENT_NAMES = new Set([
   "contact_link", "whatsapp", "phone", "email", "package_cta", "package_details",
   "view_packages", "start_project", "form_submit", "language", "legal_link", "portal_link",
+  "booking", "social", "outbound", "download",
 ]);
 
 const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
@@ -38,19 +42,23 @@ function clean(value, max) {
 }
 
 // --- daily salt (kept in the db so restarts on the same day don't double-count)
+// Cached as a promise so requests arriving together on a new day share one
+// lookup instead of each creating (and overwriting) a different salt.
 let cachedSalt = null;
-async function saltFor(day) {
-  if (cachedSalt && cachedSalt.day === day) return cachedSalt.salt;
+function saltFor(day) {
+  if (!cachedSalt || cachedSalt.day !== day) {
+    cachedSalt = { day, salt: loadSalt(day) };
+    cachedSalt.salt.catch(() => { cachedSalt = null; });
+  }
+  return cachedSalt.salt;
+}
+async function loadSalt(day) {
   const col = await settings();
   const doc = await col.findOne({ _id: SALT_DOC_ID });
-  if (doc && doc.day === day) {
-    cachedSalt = { day, salt: doc.salt };
-    return doc.salt;
-  }
+  if (doc && doc.day === day) return doc.salt;
   // New day: replace (not keep) yesterday's salt
   const salt = crypto.randomBytes(32).toString("hex");
   await col.updateOne({ _id: SALT_DOC_ID }, { $set: { day, salt } }, { upsert: true });
-  cachedSalt = { day, salt };
   return salt;
 }
 
@@ -81,6 +89,9 @@ router.post("/api/collect", express.text({ type: "*/*", limit: "4kb" }), async (
     if (type === "duration" && !(seconds >= 1 && seconds <= 1800)) return;
     const name = type === "event" ? clean(body.name, 40) : "";
     if (type === "event" && !EVENT_NAMES.has(name)) return;
+    // branch.nu's own script sends no site id
+    const site = body.site === undefined ? "branch" : clean(body.site, 40);
+    if (!SITE_IDS.has(site)) return;
 
     const now = new Date();
     const day = amsterdamDay(now);
@@ -98,8 +109,9 @@ router.post("/api/collect", express.text({ type: "*/*", limit: "4kb" }), async (
       path: clean(body.path, 120) || "/",
       ref: clean(body.ref, 80).toLowerCase(),
       device,
-      lang: body.lang === "nl" ? "nl" : "en",
+      lang: /^[a-z]{2}$/.test(body.lang) ? body.lang : "nl",
       host: clean(body.host, 80).toLowerCase(),
+      site,
       v: visitor,
       ...(type === "duration" ? { seconds } : {}),
     });
@@ -112,7 +124,7 @@ router.post("/api/collect", express.text({ type: "*/*", limit: "4kb" }), async (
 
 router.get("/portal/analytics", requirePortalPage, (req, res) => {
   if (!["admin", "bestuur"].includes(req.session.portalUser.role)) return res.redirect("/portal");
-  res.send(analyticsPage(req.session.portalUser));
+  res.send(analyticsPage(req.session.portalUser, SITES));
 });
 
 function dayList(endDay, count) {
@@ -125,14 +137,65 @@ function dayList(endDay, count) {
   return out;
 }
 
+function periodDays(query) {
+  return [7, 30, 90].includes(Number(query.days)) ? Number(query.days) : 30;
+}
+
+const LIVE_WINDOW_MS = 30 * 60 * 1000;
+
+// Overview: one row per site with totals, a daily visits series and live count
+router.get("/api/portal/analytics/sites", requirePortalApi, requireRole("admin", "bestuur"), async (req, res) => {
+  const days = periodDays(req.query);
+  const today = amsterdamDay(new Date());
+  const all = dayList(today, days * 2);
+  const firstCurrent = all[days];
+  const current = all.slice(days);
+
+  const col = await analytics();
+  const [visits, live] = await Promise.all([
+    col.aggregate([
+      { $match: { day: { $gte: all[0], $lte: today }, host: { $nin: LOCAL_HOSTS }, type: "pageview" } },
+      { $group: { _id: { site: "$site", day: "$day", v: "$v" }, pageviews: { $sum: 1 } } },
+      { $group: { _id: { site: "$_id.site", day: "$_id.day" }, visits: { $sum: 1 }, pageviews: { $sum: "$pageviews" } } },
+    ]).toArray(),
+    col.aggregate([
+      { $match: { host: { $nin: LOCAL_HOSTS }, ts: { $gte: new Date(Date.now() - LIVE_WINDOW_MS) } } },
+      { $group: { _id: { site: "$site", v: "$v" } } },
+      { $group: { _id: "$_id.site", n: { $sum: 1 } } },
+    ]).toArray(),
+  ]);
+
+  const liveBySite = Object.fromEntries(live.map((l) => [l._id, l.n]));
+  const sites = SITES.map((site) => {
+    const rows = visits.filter((r) => r._id.site === site.id);
+    const totals = { current: { visits: 0, pageviews: 0 }, previous: { visits: 0, pageviews: 0 } };
+    const byDay = {};
+    rows.forEach((r) => {
+      const bucket = r._id.day >= firstCurrent ? "current" : "previous";
+      totals[bucket].visits += r.visits;
+      totals[bucket].pageviews += r.pageviews;
+      if (bucket === "current") byDay[r._id.day] = r.visits;
+    });
+    return {
+      ...site,
+      liveVisitors: liveBySite[site.id] || 0,
+      totals,
+      daily: current.map((d) => byDay[d] || 0),
+    };
+  });
+
+  res.json({ days, range: { from: firstCurrent, to: today }, sites });
+});
+
 router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "bestuur"), async (req, res) => {
-  const days = [7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+  const days = periodDays(req.query);
+  const site = SITES.find((s) => s.id === req.query.site) || SITES[0];
   const today = amsterdamDay(new Date());
   const all = dayList(today, days * 2);
   const previous = all.slice(0, days);
   const current = all.slice(days);
   const firstCurrent = current[0];
-  const match = { day: { $gte: all[0], $lte: today }, host: { $nin: LOCAL_HOSTS } };
+  const match = { day: { $gte: all[0], $lte: today }, host: { $nin: LOCAL_HOSTS }, site: site.id };
 
   const col = await analytics();
   const [visits, pages, referrers, events, live, visitDurations, pageDurations] = await Promise.all([
@@ -158,7 +221,7 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
       { $group: { _id: { name: "$name", label: "$label", current: { $gte: ["$day", firstCurrent] } }, count: { $sum: 1 } } },
     ]).toArray(),
     col.aggregate([
-      { $match: { host: { $nin: LOCAL_HOSTS }, ts: { $gte: new Date(Date.now() - 30 * 60 * 1000) } } },
+      { $match: { host: { $nin: LOCAL_HOSTS }, site: site.id, ts: { $gte: new Date(Date.now() - LIVE_WINDOW_MS) } } },
       { $group: { _id: "$v" } },
       { $count: "n" },
     ]).toArray(),
@@ -218,6 +281,7 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
   const eventRows = events.map(({ _id, count }) => ({ name: _id.name, label: _id.label, current: _id.current, count }));
 
   res.json({
+    site,
     days,
     range: { from: firstCurrent, to: today },
     liveVisitors: live[0] ? live[0].n : 0,
