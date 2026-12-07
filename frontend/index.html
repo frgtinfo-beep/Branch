@@ -23,122 +23,176 @@
   <meta name="twitter:image" content="https://www.branch.nu/images/logo-text.png">
   <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "ProfessionalService",
-        "@id": "https://www.branch.nu/#business",
-        "name": "Branch",
-        "description": "Bedrijfsontwikkeling, coaching en groeistrategie voor ondernemers in Lelystad, Flevoland en heel Nederland.",
-        "url": "https://www.branch.nu/",
-        "logo": "https://www.branch.nu/images/logo-text.png",
-        "image": "https://www.branch.nu/images/logo-text.png",
-        "email": "contact@infobranch.nl",
-        "telephone": "+31645055904",
-        "vatID": "NL005424795B25",
-        "priceRange": "€95-€300",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Kustrif 115",
-          "postalCode": "8224 BJ",
-          "addressLocality": "Lelystad",
-          "addressRegion": "Flevoland",
-          "addressCountry": "NL"
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://www.branch.nu/#business",
+      "name": "Branch",
+      "description": "Bedrijfsontwikkeling, coaching en groeistrategie voor ondernemers in Lelystad, Flevoland en heel Nederland.",
+      "url": "https://www.branch.nu/",
+      "logo": "https://www.branch.nu/images/logo-text.png",
+      "image": "https://www.branch.nu/images/logo-text.png",
+      "email": "contact@infobranch.nl",
+      "telephone": "+31645055904",
+      "vatID": "NL005424795B25",
+      "priceRange": "€95-€300",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Kustrif 115",
+        "postalCode": "8224 BJ",
+        "addressLocality": "Lelystad",
+        "addressRegion": "Flevoland",
+        "addressCountry": "NL"
+      },
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Lelystad"
         },
-        "areaServed": [
-          {
-            "@type": "City",
-            "name": "Lelystad"
-          },
-          {
-            "@type": "AdministrativeArea",
-            "name": "Flevoland"
-          },
-          {
-            "@type": "Country",
-            "name": "Nederland"
-          }
-        ],
-        "openingHoursSpecification": {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday"
-          ],
-          "opens": "09:00",
-          "closes": "18:00"
+        {
+          "@type": "AdministrativeArea",
+          "name": "Flevoland"
         },
-        "knowsLanguage": [
-          "nl",
-          "en"
+        {
+          "@type": "Country",
+          "name": "Nederland"
+        }
+      ],
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday"
         ],
-        "hasOfferCatalog": {
-          "@type": "OfferCatalog",
-          "name": "Pakketten",
-          "itemListElement": [
-            {
-              "@type": "Offer",
-              "name": "Pakket 1",
-              "description": "Website, 12 maanden plan van aanpak, coaching en 6 draaidagen.",
-              "priceCurrency": "EUR",
+        "opens": "09:00",
+        "closes": "18:00"
+      },
+      "knowsLanguage": [
+        "nl",
+        "en"
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Pakketten",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Pakket 1",
+            "description": "Website, 12 maanden plan van aanpak, coaching en 6 draaidagen.",
+            "priceCurrency": "EUR",
+            "price": "95",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
               "price": "95",
-              "priceSpecification": {
-                "@type": "UnitPriceSpecification",
-                "price": "95",
-                "priceCurrency": "EUR",
-                "unitText": "maand",
-                "valueAddedTaxIncluded": false
-              }
-            },
-            {
-              "@type": "Offer",
-              "name": "Pakket 2",
-              "description": "Plan van aanpak, omzetgroei, HR-check-up, coaching, ondernemersnetwerk en website op maat.",
               "priceCurrency": "EUR",
-              "price": "185",
-              "priceSpecification": {
-                "@type": "UnitPriceSpecification",
-                "price": "185",
-                "priceCurrency": "EUR",
-                "unitText": "maand",
-                "valueAddedTaxIncluded": false
-              }
-            },
-            {
-              "@type": "Offer",
-              "name": "Pakket 3",
-              "description": "Volledige ondersteuning met plan van aanpak, leadgeneratie, Google SEO, website op maat en vaste accountmanager.",
-              "priceCurrency": "EUR",
-              "price": "300",
-              "priceSpecification": {
-                "@type": "UnitPriceSpecification",
-                "price": "300",
-                "priceCurrency": "EUR",
-                "unitText": "maand",
-                "valueAddedTaxIncluded": false
-              }
+              "unitText": "maand",
+              "valueAddedTaxIncluded": false
             }
-          ]
-        },
-        "sameAs": [
-          "https://www.trustpilot.com/review/branch.nu"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pakket 2",
+            "description": "Plan van aanpak, omzetgroei, HR-check-up, coaching, ondernemersnetwerk en website op maat.",
+            "priceCurrency": "EUR",
+            "price": "185",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "185",
+              "priceCurrency": "EUR",
+              "unitText": "maand",
+              "valueAddedTaxIncluded": false
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Pakket 3",
+            "description": "Volledige ondersteuning met plan van aanpak, leadgeneratie, Google SEO, website op maat en vaste accountmanager.",
+            "priceCurrency": "EUR",
+            "price": "300",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "300",
+              "priceCurrency": "EUR",
+              "unitText": "maand",
+              "valueAddedTaxIncluded": false
+            }
+          }
         ]
       },
-      {
-        "@type": "WebSite",
-        "@id": "https://www.branch.nu/#website",
-        "url": "https://www.branch.nu/",
-        "name": "Branch",
-        "inLanguage": "nl-NL",
-        "publisher": {
-          "@id": "https://www.branch.nu/#business"
-        }
+      "sameAs": [
+        "https://www.trustpilot.com/review/branch.nu"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.branch.nu/#website",
+      "url": "https://www.branch.nu/",
+      "name": "Branch",
+      "inLanguage": "nl-NL",
+      "publisher": {
+        "@id": "https://www.branch.nu/#business"
       }
-    ]
-  }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.branch.nu/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is de website echt gratis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. De bouw kost je niets. Je betaalt alleen een kleine vaste vergoeding per boeking die via je website binnenkomt. Het exacte bedrag spreken we vooraf met je af."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Hoe lang duurt het voordat mijn website live staat?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Meestal 2 tot 4 weken na je aanmelding. We bellen je binnen 24 uur om te beginnen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Voor wie is de gratis website?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Voor kappers, barbers, vlechters, nagelstylisten, tattoo-artiesten en andere vakmensen die op afspraak werken."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wat staat er op mijn website?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Online boeken, je diensten en prijzen, je openingstijden, je werk in beeld en je reviews."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Werken jullie alleen in Lelystad?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nee. Branch is gevestigd in Lelystad en werkt voor ondernemers in heel Nederland. We spreken af in Lelystad, bij je op locatie of online."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ik werk niet op afspraak. Kan Branch mij ook helpen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Onze pakketten voor bedrijfsontwikkeling, coaching en websites beginnen bij €95 per maand (excl. btw). Bekijk de pakketten hierboven."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="icon" href="./images/Ontwerp zonder titel-3.png" type="image/png">
@@ -266,12 +320,14 @@
 
         <p class="rise text-[#C9D4E8] text-[1.05rem] leading-relaxed max-w-[34rem] mb-9" style="animation-delay:.33s" data-i18n="home_fw_bonus"><strong class="text-[#3FD49A] font-bold">+ Bonus:</strong> voor elke klant maken we 1 gratis ad of een draaidag voor een interview met jou.</p>
 
-        <div class="rise flex flex-wrap items-center gap-x-7 gap-y-4 mb-16 md:mb-24" style="animation-delay:.4s">
+        <div class="rise flex flex-wrap items-center gap-x-7 gap-y-4 mb-4" style="animation-delay:.4s">
           <a href="gratis-website.html#aanmelden" class="btn inline-flex items-center gap-2 py-4 px-8 rounded-full text-[1.1rem] font-black text-[#0B57D0] bg-white hover:bg-[#E8F0FF]" data-i18n="home_fw_cta">Vraag je gratis site aan &rarr;</a>
           <a href="#packages" class="btn inline-flex items-center py-2 text-base font-bold text-white/80 underline decoration-white/30 decoration-2 underline-offset-[6px] hover:text-white hover:decoration-[#3FD49A]" data-i18n="home_fw_cta2">Andere ondernemer? Bekijk pakketten</a>
         </div>
+        <p class="rise mb-16 md:mb-24 text-[#8EA3C7] text-[0.92rem]" style="animation-delay:.45s" data-i18n="home_fw_assure">Geen bouwkosten · we bellen je binnen 24 uur · live in 2 tot 4 weken</p>
 
-        <div class="w-full">
+        <figure class="w-full">
+      <figcaption class="mb-4 text-[#8EA3C7] text-[0.85rem] font-bold" data-i18n="home_fw_examples">Voorbeeldontwerpen per branche: zo kan jouw eigen website eruitzien</figcaption>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <!-- Kappers & barbers -->
         <article class="flex flex-col text-left rounded-3xl bg-[#0A1B3D] border border-[#1E3F78] p-6 shadow-[0_24px_48px_-28px_rgba(2,10,30,0.9)]">
@@ -318,14 +374,42 @@
           </ul>
         </article>
       </div>
-        </div>
+        </figure>
 
       </div>
 
     </div>
   </section>
 
-  <section class="py-24 md:py-32 px-5 md:px-[60px] bg-paper">
+  <section id="zo-werkt-het" class="scroll-mt-20 py-24 md:py-32 px-5 md:px-[60px] bg-paper" aria-labelledby="how-title">
+    <div class="max-w-[1200px] mx-auto">
+      <p class="mb-4 text-branch-blue text-xs font-bold uppercase tracking-[0.16em]" data-i18n="how_eyebrow">Zo werkt het</p>
+      <h2 id="how-title" class="text-ink text-[2.3rem] md:text-[3.25rem] font-black leading-[1.02] tracking-[-0.03em] mb-5 max-w-[22ch] [text-wrap:balance]" data-i18n="how_title">Van DM naar online boekingen in drie stappen</h2>
+      <p class="text-text-light text-[1.1rem] leading-relaxed max-w-[52ch] mb-14 md:mb-20" data-i18n="how_desc">Jij blijft je werk doen. Wij bouwen de website die je afspraken regelt, meestal binnen 2 tot 4 weken live.</p>
+      <ol class="steps grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-10 list-none pl-9 md:pl-0">
+        <li class="relative">
+          <span class="step-node text-branch-blue -ml-9 md:ml-0 mb-0 md:mb-8 absolute md:relative" aria-hidden="true"></span>
+          <span class="block text-sm font-bold text-branch-blue mb-2 price" aria-hidden="true">01</span>
+          <h3 class="text-ink mb-3 text-[1.4rem] font-bold tracking-tight" data-i18n="how1_title">Meld je aan in 1 minuut</h3>
+          <p class="text-text-light text-[1.05rem] leading-relaxed max-w-[32ch]" data-i18n="how1_desc">Vul het korte formulier in. Je krijgt direct een bevestiging per e-mail.</p>
+        </li>
+        <li class="relative">
+          <span class="step-node text-branch-cyan -ml-9 md:ml-0 mb-0 md:mb-8 absolute md:relative" aria-hidden="true"></span>
+          <span class="block text-sm font-bold text-[#0A7699] mb-2 price" aria-hidden="true">02</span>
+          <h3 class="text-ink mb-3 text-[1.4rem] font-bold tracking-tight" data-i18n="how2_title">Wij bellen en bouwen</h3>
+          <p class="text-text-light text-[1.05rem] leading-relaxed max-w-[32ch]" data-i18n="how2_desc">Binnen 24 uur bellen we om je diensten, prijzen en stijl door te nemen. Daarna bouwen we je site.</p>
+        </li>
+        <li class="relative">
+          <span class="step-node text-branch-green -ml-9 md:ml-0 mb-0 md:mb-8 absolute md:relative" aria-hidden="true"></span>
+          <span class="block text-sm font-bold text-[#347A1F] mb-2 price" aria-hidden="true">03</span>
+          <h3 class="text-ink mb-3 text-[1.4rem] font-bold tracking-tight" data-i18n="how3_title">Klanten boeken zelf</h3>
+          <p class="text-text-light text-[1.05rem] leading-relaxed max-w-[32ch]" data-i18n="how3_desc">Zet de link in je bio. Klanten kiezen zelf een tijd en boeken, dag en nacht.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="py-24 md:py-32 px-5 md:px-[60px] bg-[#F4F7FB]">
     <div class="max-w-[1200px] mx-auto">
       <h2 class="text-ink text-[2.3rem] md:text-[3.25rem] font-black leading-[1.02] tracking-[-0.03em] mb-14 md:mb-20 max-w-[600px]" data-i18n="why_title">Waarom kiezen voor <span class="italic font-normal text-branch-blue" translate="no">Branch</span></h2>
 
@@ -356,7 +440,7 @@
     <div class="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-20">
       <div>
         <p class="inline-flex items-center gap-2 mb-5 text-branch-green text-xs font-bold uppercase tracking-[0.16em]"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span data-i18n="local_eyebrow">Lelystad · Heel Nederland</span></p>
-        <h2 class="text-white text-[2.3rem] md:text-[3.25rem] font-black leading-[1.02] tracking-[-0.03em] mb-6 [text-wrap:balance] [&_span]:text-branch-cyan" data-i18n="local_title">Vanuit Lelystad, <span class="italic font-normal text-branch-blue">voor heel Nederland</span></span></h2>
+        <h2 class="text-white text-[2.3rem] md:text-[3.25rem] font-black leading-[1.02] tracking-[-0.03em] mb-6 [text-wrap:balance] [&_span]:text-branch-cyan" data-i18n="local_title">Vanuit Lelystad, <span class="italic font-normal text-branch-blue">voor heel Nederland</span></h2>
         <p class="text-white/75 text-[1.1rem] leading-relaxed max-w-[40ch]" data-i18n="local_desc">Branch is gevestigd in Lelystad en werkt voor ondernemers in heel Nederland. Geen bureau op afstand, maar een partner die u gewoon kunt spreken, waar u ook zit.</p>
       </div>
       <ul class="flex flex-col list-none border-t border-white/15">
@@ -427,6 +511,59 @@
           <p class="text-[0.88rem] text-text-light"><span class="font-bold text-ink" translate="no">Aquilla Aimakhu</span> · NL · <time class="whitespace-nowrap" datetime="2026-11-16">16-11-2026</time></p>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <section id="vergelijking" class="scroll-mt-20 py-24 md:py-32 px-5 md:px-[60px] bg-[#F4F7FB]" aria-labelledby="cmp-title">
+    <div class="max-w-[1200px] mx-auto">
+      <p class="mb-4 text-branch-blue text-xs font-bold uppercase tracking-[0.16em]" data-i18n="cmp_eyebrow">Vergelijk</p>
+      <h2 id="cmp-title" class="text-ink text-[2.3rem] md:text-[3.25rem] font-black leading-[1.02] tracking-[-0.03em] mb-5 max-w-[22ch] [text-wrap:balance]" data-i18n="cmp_title">Website van Branch vs. boeken via DM vs. zelf bouwen</h2>
+      <p class="text-text-light text-[1.1rem] leading-relaxed max-w-[52ch] mb-12" data-i18n="cmp_desc">Drie manieren om afspraken te regelen, naast elkaar.</p>
+      <div class="overflow-x-auto -mx-5 px-5">
+        <table class="w-full min-w-[720px] text-[1rem] leading-snug border-b border-black/10">
+          <caption class="sr-only" data-i18n="cmp_caption">Vergelijking: website van Branch, boeken via DM en zelf bouwen met een websitebouwer</caption>
+          <thead>
+            <tr>
+              <td class="pb-4"></td>
+              <th scope="col" class="pb-4 px-4 text-left text-ink font-black bg-[#E8F7EE] pt-4" data-i18n="cmp_h1">Website van Branch</th>
+              <th scope="col" class="pb-4 px-4 text-left text-ink font-bold pt-4" data-i18n="cmp_h2">Boeken via DM</th>
+              <th scope="col" class="pb-4 pl-4 text-left text-ink font-bold pt-4" data-i18n="cmp_h3">Zelf bouwen met een websitebouwer</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr class="border-t border-black/10">
+            <th scope="row" class="py-4 pr-4 text-left font-semibold text-ink align-top" data-i18n="cmp_r1">Eigen website met je eigen naam</th>
+            <td class="py-4 px-4 align-top font-semibold text-ink bg-[#E8F7EE]" data-i18n="cmp_r1_a">Ja</td>
+            <td class="py-4 px-4 align-top text-text-light" data-i18n="cmp_r1_b">Nee, alleen een social-profiel</td>
+            <td class="py-4 pl-4 align-top text-text-light" data-i18n="cmp_r1_c">Ja</td>
+          </tr>
+          <tr class="border-t border-black/10">
+            <th scope="row" class="py-4 pr-4 text-left font-semibold text-ink align-top" data-i18n="cmp_r2">Klanten boeken zelf online, dag en nacht</th>
+            <td class="py-4 px-4 align-top font-semibold text-ink bg-[#E8F7EE]" data-i18n="cmp_r2_a">Ja</td>
+            <td class="py-4 px-4 align-top text-text-light" data-i18n="cmp_r2_b">Nee, je plant alles via berichten</td>
+            <td class="py-4 pl-4 align-top text-text-light" data-i18n="cmp_r2_c">Ja, als je het zelf instelt</td>
+          </tr>
+          <tr class="border-t border-black/10">
+            <th scope="row" class="py-4 pr-4 text-left font-semibold text-ink align-top" data-i18n="cmp_r3">Prijzen, tijden en je werk op één plek</th>
+            <td class="py-4 px-4 align-top font-semibold text-ink bg-[#E8F7EE]" data-i18n="cmp_r3_a">Ja</td>
+            <td class="py-4 px-4 align-top text-text-light" data-i18n="cmp_r3_b">Verspreid over posts en stories</td>
+            <td class="py-4 pl-4 align-top text-text-light" data-i18n="cmp_r3_c">Ja, als je het zelf bouwt</td>
+          </tr>
+          <tr class="border-t border-black/10">
+            <th scope="row" class="py-4 pr-4 text-left font-semibold text-ink align-top" data-i18n="cmp_r4">Wie bouwt het</th>
+            <td class="py-4 px-4 align-top font-semibold text-ink bg-[#E8F7EE]" data-i18n="cmp_r4_a">Branch, samen met jou</td>
+            <td class="py-4 px-4 align-top text-text-light" data-i18n="cmp_r4_b">Niemand</td>
+            <td class="py-4 pl-4 align-top text-text-light" data-i18n="cmp_r4_c">Jij zelf</td>
+          </tr>
+          <tr class="border-t border-black/10">
+            <th scope="row" class="py-4 pr-4 text-left font-semibold text-ink align-top" data-i18n="cmp_r5">Kosten voor de bouw</th>
+            <td class="py-4 px-4 align-top font-semibold text-ink bg-[#E8F7EE]" data-i18n="cmp_r5_a">Geen: alleen een kleine vaste vergoeding per boeking</td>
+            <td class="py-4 px-4 align-top text-text-light" data-i18n="cmp_r5_b">Geen</td>
+            <td class="py-4 pl-4 align-top text-text-light" data-i18n="cmp_r5_c">Je eigen tijd, plus meestal een maandabonnement</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -566,13 +703,70 @@
     </div>
   </section>
 
+  <section id="faq" class="scroll-mt-20 py-24 md:py-32 px-5 md:px-[60px] bg-paper" aria-labelledby="faq-title">
+    <div class="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-20">
+      <div>
+        <p class="mb-4 text-branch-blue text-xs font-bold uppercase tracking-[0.16em]" data-i18n="faq_eyebrow">Veelgestelde vragen</p>
+        <h2 id="faq-title" class="text-ink text-[2.3rem] md:text-[3.25rem] font-black leading-[1.02] tracking-[-0.03em] mb-5 [text-wrap:balance]" data-i18n="faq_title">Vragen voordat je begint</h2>
+        <p class="text-text-light text-[1.05rem] leading-relaxed" data-i18n="faq_more">Andere vraag? Bel <a href="tel:+31645055904" class="text-branch-blue-dark font-semibold underline decoration-branch-green decoration-2 underline-offset-4">06 45055904</a> of mail <a href="mailto:contact@infobranch.nl" class="text-branch-blue-dark font-semibold underline decoration-branch-green decoration-2 underline-offset-4">contact@infobranch.nl</a>.</p>
+      </div>
+      <div class="border-b border-black/10">
+        <details class="faq group border-t border-black/10">
+          <summary class="flex justify-between items-start gap-6 py-6 cursor-pointer list-none">
+            <h3 class="text-ink text-[1.2rem] md:text-[1.3rem] font-bold tracking-tight" data-i18n="faq1_q">Is de website echt gratis?</h3>
+            <i class="fa-solid fa-plus mt-1.5 text-branch-blue transition-transform duration-200 group-open:rotate-45" aria-hidden="true"></i>
+          </summary>
+          <p class="pb-7 -mt-2 text-text-light text-[1.05rem] leading-relaxed max-w-[60ch]" data-i18n="faq1_a">Ja. De bouw kost je niets. Je betaalt alleen een kleine vaste vergoeding per boeking die via je website binnenkomt. Het exacte bedrag spreken we vooraf met je af.</p>
+        </details>
+        <details class="faq group border-t border-black/10">
+          <summary class="flex justify-between items-start gap-6 py-6 cursor-pointer list-none">
+            <h3 class="text-ink text-[1.2rem] md:text-[1.3rem] font-bold tracking-tight" data-i18n="faq2_q">Hoe lang duurt het voordat mijn website live staat?</h3>
+            <i class="fa-solid fa-plus mt-1.5 text-branch-blue transition-transform duration-200 group-open:rotate-45" aria-hidden="true"></i>
+          </summary>
+          <p class="pb-7 -mt-2 text-text-light text-[1.05rem] leading-relaxed max-w-[60ch]" data-i18n="faq2_a">Meestal 2 tot 4 weken na je aanmelding. We bellen je binnen 24 uur om te beginnen.</p>
+        </details>
+        <details class="faq group border-t border-black/10">
+          <summary class="flex justify-between items-start gap-6 py-6 cursor-pointer list-none">
+            <h3 class="text-ink text-[1.2rem] md:text-[1.3rem] font-bold tracking-tight" data-i18n="faq3_q">Voor wie is de gratis website?</h3>
+            <i class="fa-solid fa-plus mt-1.5 text-branch-blue transition-transform duration-200 group-open:rotate-45" aria-hidden="true"></i>
+          </summary>
+          <p class="pb-7 -mt-2 text-text-light text-[1.05rem] leading-relaxed max-w-[60ch]" data-i18n="faq3_a">Voor kappers, barbers, vlechters, nagelstylisten, tattoo-artiesten en andere vakmensen die op afspraak werken.</p>
+        </details>
+        <details class="faq group border-t border-black/10">
+          <summary class="flex justify-between items-start gap-6 py-6 cursor-pointer list-none">
+            <h3 class="text-ink text-[1.2rem] md:text-[1.3rem] font-bold tracking-tight" data-i18n="faq4_q">Wat staat er op mijn website?</h3>
+            <i class="fa-solid fa-plus mt-1.5 text-branch-blue transition-transform duration-200 group-open:rotate-45" aria-hidden="true"></i>
+          </summary>
+          <p class="pb-7 -mt-2 text-text-light text-[1.05rem] leading-relaxed max-w-[60ch]" data-i18n="faq4_a">Online boeken, je diensten en prijzen, je openingstijden, je werk in beeld en je reviews.</p>
+        </details>
+        <details class="faq group border-t border-black/10">
+          <summary class="flex justify-between items-start gap-6 py-6 cursor-pointer list-none">
+            <h3 class="text-ink text-[1.2rem] md:text-[1.3rem] font-bold tracking-tight" data-i18n="faq5_q">Werken jullie alleen in Lelystad?</h3>
+            <i class="fa-solid fa-plus mt-1.5 text-branch-blue transition-transform duration-200 group-open:rotate-45" aria-hidden="true"></i>
+          </summary>
+          <p class="pb-7 -mt-2 text-text-light text-[1.05rem] leading-relaxed max-w-[60ch]" data-i18n="faq5_a">Nee. Branch is gevestigd in Lelystad en werkt voor ondernemers in heel Nederland. We spreken af in Lelystad, bij je op locatie of online.</p>
+        </details>
+        <details class="faq group border-t border-black/10">
+          <summary class="flex justify-between items-start gap-6 py-6 cursor-pointer list-none">
+            <h3 class="text-ink text-[1.2rem] md:text-[1.3rem] font-bold tracking-tight" data-i18n="faq6_q">Ik werk niet op afspraak. Kan Branch mij ook helpen?</h3>
+            <i class="fa-solid fa-plus mt-1.5 text-branch-blue transition-transform duration-200 group-open:rotate-45" aria-hidden="true"></i>
+          </summary>
+          <p class="pb-7 -mt-2 text-text-light text-[1.05rem] leading-relaxed max-w-[60ch]" data-i18n="faq6_a">Ja. Onze pakketten voor bedrijfsontwikkeling, coaching en websites beginnen bij €95 per maand (excl. btw). Bekijk de pakketten hierboven.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <section class="bg-cta-gradient py-24 md:py-28 px-5 md:px-[60px]">
     <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
       <div class="max-w-[650px]">
         <h2 class="text-ink text-[2.4rem] md:text-[3.5rem] font-black leading-[1.02] tracking-[-0.03em] mb-5 [text-wrap:balance]" data-i18n="cta_title">Klaar om iets moois te bouwen?</h2>
         <p class="text-ink/80 text-[1.1rem] leading-relaxed font-medium" data-i18n="cta_desc">Branch groeit alleen als onze ondernemers groeien. Daarom zoeken we ondernemers in heel Nederland die willen bouwen, of het nu gaat om een nieuw bedrijf, een groeiende onderneming of een nieuw project.</p>
       </div>
-      <a href="contact.html" class="btn shrink-0 inline-flex items-center bg-branch-blue-dark text-white font-bold uppercase tracking-wide text-base py-5 px-10 whitespace-nowrap hover:bg-ink" data-i18n="cta_button">Vandaag nog beginnen</a>
+      <div class="shrink-0 flex flex-col items-start md:items-end gap-3">
+        <a href="gratis-website.html#aanmelden" class="btn shrink-0 inline-flex items-center bg-branch-blue-dark text-white font-bold uppercase tracking-wide text-base py-5 px-10 whitespace-nowrap hover:bg-ink" data-i18n="cta_button_fw">Vraag je gratis site aan</a>
+        <a href="contact.html" class="text-ink font-bold underline decoration-2 underline-offset-[6px] decoration-ink/30 hover:decoration-ink" data-i18n="cta_button">Vandaag nog beginnen</a>
+      </div>
     </div>
   </section>
 
@@ -584,6 +778,7 @@
       <div>
         <span class="block mb-5 font-black text-3xl text-white" translate="no">Branch<span class="text-branch-cyan">.</span></span>
         <p class="max-w-[300px] text-white/70 leading-relaxed text-sm" data-i18n="footer_about">Gevestigd in Lelystad, actief in heel Nederland. Branch bouwt mee met ondernemers, van idee tot groeiend bedrijf.</p>
+        <p class="mt-4 flex flex-col gap-1.5 text-sm"><a href="tel:+31645055904" class="text-white/75 font-medium hover:text-branch-cyan w-fit"><i class="fa-solid fa-phone text-xs mr-2" aria-hidden="true"></i>06 45055904</a><a href="mailto:contact@infobranch.nl" class="text-white/75 font-medium hover:text-branch-cyan w-fit"><i class="fa-solid fa-envelope text-xs mr-2" aria-hidden="true"></i>contact@infobranch.nl</a></p>
         <a href="https://nl.trustpilot.com/evaluate/branch.nu" target="_blank" rel="noopener" class="mt-5 inline-flex items-center gap-2 text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit"><i class="fa-solid fa-star" style="color:#00B67A" aria-hidden="true"></i><span data-i18n="footer_trustpilot">Beoordeel ons op Trustpilot</span></a>
       </div>
 
