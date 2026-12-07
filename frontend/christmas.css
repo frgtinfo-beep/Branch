@@ -1,0 +1,77 @@
+/* Seasonal Christmas layer. Everything is scoped to html.xmas, which christmas.js
+   sets only between 1 December and 6 January, so the site returns to normal by itself.
+   To switch it off early: remove the christmas.css / christmas.js tags from the pages. */
+
+html.xmas {
+  --xmas-red: #D7263D;
+  --xmas-red-dark: #A3172B;
+  --xmas-green: #1F8A4C;
+  --xmas-gold: #F4C152;
+}
+
+/* Greeting strip at the top of the nav */
+.xmas-banner {
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  position: relative;
+  padding: 0.45rem 2.75rem;
+  background: linear-gradient(90deg, var(--xmas-red-dark), var(--xmas-red) 50%, var(--xmas-red-dark));
+  color: #fff; font-size: 0.85rem; font-weight: 700; line-height: 1.3; text-align: center;
+}
+.xmas-banner a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.5); text-underline-offset: 3px; white-space: nowrap; }
+.xmas-banner a:hover { text-decoration-color: #fff; }
+.xmas-banner i { color: var(--xmas-gold); }
+.xmas-banner-close {
+  position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+  width: 2rem; height: 2rem; display: grid; place-items: center;
+  border-radius: 9999px; color: rgba(255,255,255,0.85); background: transparent; cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.xmas-banner-close:hover { background: rgba(255,255,255,0.15); color: #fff; }
+@media (max-width: 640px) {
+  .xmas-banner { font-size: 0.8rem; padding: 0.4rem 2.5rem; }
+  .xmas-more { display: none; }
+}
+
+/* String of lights hanging under the nav */
+html.xmas #site-nav::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -14px; height: 16px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16' viewBox='0 0 120 16'%3E%3Cpath d='M0 2 Q15 9 30 2 T60 2 T90 2 T120 2' fill='none' stroke='%232B3A55' stroke-width='1.2'/%3E%3Cellipse cx='15' cy='10' rx='3.2' ry='4.6' fill='%23D7263D'/%3E%3Cellipse cx='45' cy='10' rx='3.2' ry='4.6' fill='%23F4C152'/%3E%3Cellipse cx='75' cy='10' rx='3.2' ry='4.6' fill='%231F8A4C'/%3E%3Cellipse cx='105' cy='10' rx='3.2' ry='4.6' fill='%230B6DFF'/%3E%3C/svg%3E");
+  background-repeat: repeat-x; background-size: 120px 16px;
+  filter: drop-shadow(0 0 3px rgba(244, 193, 82, 0.55));
+  animation: xmas-twinkle 2.4s ease-in-out infinite alternate;
+}
+@keyframes xmas-twinkle { from { opacity: 0.75; } to { opacity: 1; } }
+
+/* Santa hat on the Branch wordmark */
+html.xmas #site-nav a[href="index.html"].font-black { position: relative; }
+.xmas-hat {
+  position: absolute; left: -9px; top: -13px; width: 26px; height: 22px;
+  transform: rotate(-22deg); pointer-events: none;
+}
+
+/* Festive accents on shared elements */
+html.xmas ::selection { background: var(--xmas-red); color: #fff; }
+html.xmas [aria-current="page"]::after {
+  background: repeating-linear-gradient(90deg, var(--xmas-red) 0 8px, #fff 8px 12px, var(--xmas-green) 12px 20px, #fff 20px 24px);
+}
+html.xmas footer.border-t-2 {
+  border-top: 0;
+  position: relative;
+}
+html.xmas footer.border-t-2::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: repeating-linear-gradient(-45deg, var(--xmas-red) 0 10px, #fff 10px 20px, var(--xmas-green) 20px 30px, #fff 30px 40px);
+}
+
+/* Falling snow */
+.xmas-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.xmas #site-nav::after { animation: none; }
+  .xmas-snow { display: none; }
+}
+@media print {
+  .xmas-banner, .xmas-snow, .xmas-hat { display: none !important; }
+  html.xmas #site-nav::after { display: none; }
+}
