@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Okuré: website voor particuliere nachtzorg | Project van Branch</title>
+  <meta name="description" content="Hoe Branch okure.nl bouwde: een tweetalige website voor particuliere nachtzorg en thuiszorg in Noord-Holland en het Gooi, gebouwd om gevonden te worden.">
+  <!-- VERBORGEN: niet gelinkt, niet in de sitemap en noindex. Publiceren = deze regel naar "index, follow",
+       URL toevoegen aan sitemap.xml en het project linken vanaf projects.html. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://www.branch.nu/projecten-okure.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:site_name" content="Branch">
+  <meta property="og:title" content="Okuré: website voor particuliere nachtzorg | Project van Branch">
+  <meta property="og:description" content="Hoe Branch okure.nl bouwde: een tweetalige website voor particuliere nachtzorg en thuiszorg in Noord-Holland en het Gooi, gebouwd om gevonden te worden.">
+  <meta property="og:url" content="https://www.branch.nu/projecten-okure.html">
+  <meta property="og:image" content="https://www.branch.nu/images/projecten/okure-desktop.jpg">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="760">
+  <meta property="og:image:alt" content="Homepage van okure.nl">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./images/Ontwerp zonder titel-3.png" type="image/png">
+  <link rel="apple-touch-icon" href="./images/Ontwerp zonder titel-3.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "@id": "https://www.branch.nu/projecten-okure.html#project",
+      "name": "Website okure.nl",
+      "url": "https://www.branch.nu/projecten-okure.html",
+      "inLanguage": "nl-NL",
+      "dateCreated": "2026-12",
+      "creator": { "@id": "https://www.branch.nu/#business" },
+      "about": {
+        "@type": "MedicalBusiness",
+        "name": "Okuré Zorggroep & Solutions",
+        "url": "https://okure.nl/"
+      },
+      "image": "https://www.branch.nu/images/projecten/okure-desktop.jpg"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.branch.nu/" },
+        { "@type": "ListItem", "position": 2, "name": "Projecten", "item": "https://www.branch.nu/projects.html" },
+        { "@type": "ListItem", "position": 3, "name": "Okuré", "item": "https://www.branch.nu/projecten-okure.html" }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="vendor/inter/inter.css">
+
+
+  <style>
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+  <link rel="stylesheet" href="tailwind.css">
+  <link rel="stylesheet" href="christmas.css">
+  <style>
+    .okc-shots { display:grid; grid-template-columns: 1fr; gap: 1.5rem; align-items:end; }
+    @media (min-width: 900px) { .okc-shots { grid-template-columns: minmax(0,3.2fr) minmax(0,1fr) minmax(0,1fr); } }
+    .okc-shots figure { margin:0; }
+    .okc-shots img { display:block; width:100%; height:auto; border-radius:14px; box-shadow:0 18px 50px rgba(3,47,138,.18); background:#0B1930; }
+    .okc-shots .phone img { border-radius:22px; }
+    .okc-shots .phones { display:contents; }
+    @media (max-width: 899px) { .okc-shots .phones { display:grid; grid-template-columns:1fr 1fr; gap:1rem; } }
+    .okc-shots figcaption { margin-top:.75rem; font-size:.9rem; color:#4B5563; }
+    .okc-meta dt { font-size:.75rem; letter-spacing:.15em; text-transform:uppercase; font-weight:700; color:#7BE0A7; }
+    .okc-meta dd { margin:.35rem 0 0; color:#fff; font-weight:600; }
+  </style>
+</head>
+<body class="bg-paper text-text-dark font-sans leading-relaxed overflow-x-hidden">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:text-ink focus:font-bold focus:px-4 focus:py-2 focus:shadow-lg" data-i18n="skip_link">Naar de inhoud</a>
+
+  <nav id="site-nav" class="fixed top-0 left-0 w-full z-50 bg-white/30 backdrop-blur-sm backdrop-saturate-150 border-b border-white/40 shadow-[0_8px_32px_rgba(3,47,138,0.08)] transition-shadow duration-300">
+    <div class="flex justify-between items-center px-5 md:px-[60px] py-4 max-w-[1400px] mx-auto">
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="font-black text-[1.6rem] tracking-tight text-brand-gradient" translate="no">Branch</a>
+      </div>
+
+      <ul class="hidden md:flex items-center gap-1 list-none" aria-label="Primary">
+        <li><a href="index.html" class="text-[0.95rem] font-bold uppercase tracking-wide px-4 py-2 text-text-dark transition-colors duration-300 hover:text-branch-blue" data-i18n="nav_home">Home</a></li>
+        <li><a href="gratis-website.html" class="text-[0.95rem] font-bold uppercase tracking-wide px-4 py-2 text-text-dark transition-colors duration-300 hover:text-branch-blue" data-i18n="nav_free_site">Gratis website</a></li>
+        <li><a href="about.html" class="text-[0.95rem] font-bold uppercase tracking-wide px-4 py-2 text-text-dark transition-colors duration-300 hover:text-branch-blue" data-i18n="nav_about">Over Ons</a></li>
+        <li><a href="contact.html" class="text-[0.95rem] font-bold uppercase tracking-wide px-4 py-2 text-text-dark transition-colors duration-300 hover:text-branch-blue" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <div class="relative" id="language-dropdown-container">
+          <button id="language-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 text-[0.85rem] font-bold uppercase tracking-wide text-text-dark hover:text-branch-blue transition-colors px-3 py-1.5">
+            <i class="fa-solid fa-globe text-base"></i>
+            <span id="current-lang-text">Nederlands</span>
+            <i id="lang-arrow" class="fa-solid fa-chevron-down text-[0.65rem] transition-transform duration-200"></i>
+          </button>
+
+          <div id="language-menu" class="hidden absolute right-0 mt-2 w-44 rounded-xl overflow-hidden bg-white/92 backdrop-blur-2xl backdrop-saturate-150 border border-white/75 shadow-[0_8px_32px_rgba(3,47,138,0.18)] py-1 z-50">
+            <button class="lang-option w-full text-left px-4 py-2.5 text-sm font-bold text-branch-blue bg-blue-50 flex justify-between items-center transition-colors hover:bg-gray-50" data-lang="nl">
+              <span>Nederlands</span>
+              <i class="fa-solid fa-check text-xs check-icon"></i>
+            </button>
+            <button class="lang-option w-full text-left px-4 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-50 flex justify-between items-center transition-colors" data-lang="en">
+              <span>English</span>
+              <i class="fa-solid fa-check text-xs check-icon hidden"></i>
+            </button>
+          </div>
+        </div>
+
+        <button id="hamburger-btn" class="hamburger block md:hidden cursor-pointer text-ink p-2" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line class="hamburger-line line-top" x1="3" y1="6" x2="21" y2="6"></line>
+            <line class="hamburger-line line-mid" x1="3" y1="12" x2="21" y2="12"></line>
+            <line class="hamburger-line line-bot" x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="md:hidden border-t border-white/65 bg-white/92 backdrop-blur-2xl backdrop-saturate-150">
+      <ul class="flex flex-col px-5 py-3" aria-label="Primary mobile">
+        <li><a href="index.html" class="block py-3 text-[1.05rem] font-bold uppercase tracking-wide text-text-dark" data-i18n="nav_home">Home</a></li>
+        <li><a href="gratis-website.html" class="block py-3 text-[1.05rem] font-bold uppercase tracking-wide text-text-dark border-t border-black/10" data-i18n="nav_free_site">Gratis website</a></li>
+        <li><a href="about.html" class="block py-3 text-[1.05rem] font-bold uppercase tracking-wide text-text-dark border-t border-black/10" data-i18n="nav_about">Over Ons</a></li>
+        <li><a href="contact.html" class="block py-3 text-[1.05rem] font-bold uppercase tracking-wide text-text-dark border-t border-black/10" data-i18n="nav_contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main">
+
+  <section class="relative w-full bg-branch-blue-dark pt-32 md:pt-44 pb-16 md:pb-20 px-5 md:px-[60px] overflow-hidden">
+    <div class="max-w-[1200px] mx-auto">
+      <p class="mb-6 text-white/60 text-sm font-medium"><a href="projects.html" class="underline underline-offset-4 hover:text-white" data-i18n="okc_crumb">Projecten</a> <span aria-hidden="true">/</span> <span translate="no">Okuré</span></p>
+      <h1 class="text-white text-[2.6rem] sm:text-[3.2rem] md:text-[4.75rem] font-black leading-[1] tracking-[-0.035em] mb-8 max-w-[16ch] [text-wrap:balance]" data-i18n="okc_title">Okuré. <span class="italic font-normal text-branch-cyan">Nachtzorg die je online vindt.</span></h1>
+      <p class="text-white/75 text-[1.15rem] md:text-[1.25rem] leading-relaxed max-w-[40rem] mb-12" data-i18n="okc_desc">Okuré Zorggroep &amp; Solutions biedt particuliere nachtzorg en zorg aan huis. Wij bouwden okure.nl: een website die families, verwijzers en zorgorganisaties in één oogopslag laat zien wat Okuré doet, en die gebouwd is om in Google gevonden te worden.</p>
+      <dl class="okc-meta grid grid-cols-2 md:grid-cols-4 gap-6 max-w-[900px] border-t border-white/15 pt-8">
+        <div><dt data-i18n="okc_m_sector">Sector</dt><dd data-i18n="okc_m_sector_v">Particuliere zorg</dd></div>
+        <div><dt data-i18n="okc_m_region">Regio</dt><dd data-i18n="okc_m_region_v">Noord-Holland en het Gooi</dd></div>
+        <div><dt data-i18n="okc_m_work">Wat we deden</dt><dd data-i18n="okc_m_work_v">Website, SEO, Google</dd></div>
+        <div><dt data-i18n="okc_m_live">Live</dt><dd><a href="https://okure.nl/" class="underline underline-offset-4 hover:text-branch-cyan">okure.nl</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="px-5 md:px-[60px] py-16 md:py-24 bg-[#F4F7FB]">
+    <div class="max-w-[1200px] mx-auto okc-shots">
+      <figure>
+        <img src="images/projecten/okure-desktop.jpg" width="1440" height="760" alt="Homepage van okure.nl op een laptop: de kop 'Als de rest slaapt, blijven wij wakker' boven een straat met verlichte ramen" loading="eager">
+        <figcaption data-i18n="okc_cap1">De homepage: wat Okuré doet en hoe je ze bereikt, direct in beeld.</figcaption>
+      </figure>
+      <div class="phones">
+        <figure class="phone">
+          <img src="images/projecten/okure-mobiel-index.jpg" width="585" height="1266" alt="Homepage van okure.nl op een telefoon" loading="lazy">
+          <figcaption data-i18n="okc_cap2">Op de telefoon</figcaption>
+        </figure>
+        <figure class="phone">
+          <img src="images/projecten/okure-mobiel-nachtzorg.jpg" width="585" height="1266" alt="De pagina Nachtzorg aan huis op okure.nl op een telefoon" loading="lazy">
+          <figcaption data-i18n="okc_cap3">De pagina over nachtzorg</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="px-5 md:px-[60px] py-20 md:py-28 bg-paper">
+    <div class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-[16rem_1fr] gap-x-16 gap-y-6">
+      <h2 class="text-ink text-[1.9rem] md:text-[2.2rem] font-black leading-[1.05] tracking-[-0.03em]" data-i18n="okc_q_title">De vraag</h2>
+      <div class="max-w-[65ch] space-y-5 text-[1.1rem] leading-[1.75] text-[#1F2937]">
+        <p data-i18n="okc_q_p1">Okuré had een website op een websitebouwer en een lange domeinnaam. Wie 's nachts hulp zoekt voor een ouder of partner, zoekt in Google op "nachtzorg" en zijn of haar woonplaats. Daar moest Okuré te vinden zijn, met een site die meteen vertrouwen geeft.</p>
+      </div>
+
+      <h2 class="text-ink text-[1.9rem] md:text-[2.2rem] font-black leading-[1.05] tracking-[-0.03em] mt-12 md:mt-16" data-i18n="okc_b_title">Wat we bouwden</h2>
+      <ul class="max-w-[65ch] md:mt-16 space-y-4 text-[1.1rem] leading-[1.7] text-[#1F2937] list-disc pl-5">
+        <li data-i18n="okc_b1">Een nieuwe website op een eigen, korte domeinnaam: okure.nl. Het oude adres stuurt bezoekers en Google automatisch door.</li>
+        <li data-i18n="okc_b2">Een eigen pagina voor elke vorm van zorg: nachtzorg, 24-uurszorg, inwonende zorg, zorg aan huis en meer. Zo past elke pagina bij wat mensen echt zoeken.</li>
+        <li data-i18n="okc_b3">Aparte routes voor families, voor verwijzers zoals huisartsen en ziekenhuizen, en voor zorgorganisaties.</li>
+        <li data-i18n="okc_b4">Volledig in het Nederlands en het Engels.</li>
+        <li data-i18n="okc_b5">Klaar voor Google: sitemap, gestructureerde gegevens, veelgestelde vragen en een Google Bedrijfsprofiel.</li>
+        <li data-i18n="okc_b6">Formulieren die direct in de mailbox van Okuré aankomen. Gegevens worden onderweg niet opgeslagen, omdat zorgvragen gevoelig zijn.</li>
+        <li data-i18n="okc_b7">Een duidelijke klachtenregeling en privacyverklaring, zoals een zorgaanbieder hoort te hebben.</li>
+      </ul>
+
+      <h2 class="text-ink text-[1.9rem] md:text-[2.2rem] font-black leading-[1.05] tracking-[-0.03em] mt-12 md:mt-16" data-i18n="okc_r_title">Gemeten</h2>
+      <div class="max-w-[65ch] md:mt-16 text-[1.1rem] leading-[1.75] text-[#1F2937]">
+        <p data-i18n="okc_r_p1">We testen elke pagina met Google Lighthouse. okure.nl scoort 100 op SEO, 98 tot 100 op snelheid en 100 op toegankelijkheid op de onderliggende pagina's. De site telt 17 pagina's per taal.</p>
+        <p class="mt-8"><a href="https://okure.nl/" class="text-branch-blue-dark font-bold underline underline-offset-4 hover:text-branch-blue" data-i18n="okc_r_link">Bekijk particuliere nachtzorg in het Gooi op okure.nl &rarr;</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-cta-gradient py-20 md:py-24 px-5 md:px-[60px]">
+    <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+      <div class="max-w-[650px]">
+        <h2 class="text-ink text-[2.2rem] md:text-[3rem] font-black leading-[1.02] tracking-[-0.03em] mb-4 [text-wrap:balance]" data-i18n="okc_cta_title">Ook gevonden worden?</h2>
+        <p class="text-ink/80 text-[1.1rem] leading-relaxed font-medium" data-i18n="okc_cta_desc">Vertel ons over je bedrijf. We reageren binnen 24 uur.</p>
+      </div>
+      <a href="contact.html" class="btn shrink-0 inline-flex items-center bg-branch-blue-dark text-white font-bold uppercase tracking-wide text-base py-5 px-10 whitespace-nowrap hover:bg-ink" data-i18n="hero_cta">Start een project &rarr;</a>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="bg-branch-blue-dark text-white pt-20 pb-6 px-5 md:px-[60px] border-t-2 border-branch-green">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 max-w-[1200px] mx-auto mb-14 text-left gap-10 md:gap-8">
+
+      <div>
+        <span class="block mb-5 font-black text-3xl text-white" translate="no">Branch<span class="text-branch-cyan">.</span></span>
+        <p class="max-w-[300px] text-white/70 leading-relaxed text-sm" data-i18n="footer_about">Gevestigd in Lelystad, actief in heel Nederland. Branch bouwt mee met ondernemers, van idee tot groeiend bedrijf.</p>
+        <a href="https://nl.trustpilot.com/evaluate/branch.nu" target="_blank" rel="noopener" class="mt-5 inline-flex items-center gap-2 text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit"><i class="fa-solid fa-star" style="color:#00B67A" aria-hidden="true"></i><span data-i18n="footer_trustpilot">Beoordeel ons op Trustpilot</span></a>
+      </div>
+
+      <div>
+        <h2 class="mb-5 font-bold tracking-[0.15em] text-branch-green uppercase text-xs" data-i18n="footer_quicklinks">Snel naar</h2>
+        <nav class="flex flex-col gap-3" aria-label="Footer">
+          <a href="index.html" class="text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="nav_home">Home</a>
+          <a href="gratis-website.html" class="text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="nav_free_site">Gratis website</a>
+          <a href="about.html" class="text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="nav_about">Over Ons</a>
+          <a href="contact.html" class="text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="nav_contact">Contact</a>
+        </nav>
+      </div>
+
+      <div>
+        <h2 class="mb-5 font-bold tracking-[0.15em] text-branch-green uppercase text-xs" data-i18n="footer_services">Diensten</h2>
+        <ul class="flex flex-col gap-3 list-none">
+          <li class="text-white/75 text-sm font-medium" data-i18n="service_1">Bedrijfsontwikkeling</li>
+          <li class="text-white/75 text-sm font-medium" data-i18n="service_2">Digitale oplossingen</li>
+          <li class="text-white/75 text-sm font-medium" data-i18n="service_3">Groeistrategie</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="mb-5 font-bold tracking-[0.15em] text-branch-green uppercase text-xs" data-i18n="footer_legal">Juridisch</h2>
+        <nav class="flex flex-col gap-3" aria-label="Legal">
+          <a href="privacy.html" class="text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="legal_privacy">Privacybeleid</a>
+          <a href="terms.html" class="text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="legal_terms">Algemene voorwaarden</a>
+          <a href="refund.html" class="text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="legal_refund">Restitutiebeleid</a>
+          <a href="cookies.html" class="text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="legal_cookies">Cookiebeleid</a>
+          <button type="button" data-cookie-settings class="text-left text-white/75 text-sm font-medium transition-colors duration-200 hover:text-branch-cyan w-fit" data-i18n="consent_settings">Cookie-instellingen</button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="max-w-[1200px] mx-auto pt-8 border-t border-white/20 flex flex-col gap-3 text-white/60 text-[0.85rem] font-medium md:flex-row md:justify-between">
+      <p><span translate="no">Branch</span> · <span data-i18n="biz_form">Eenmanszaak</span> · KVK 42001190 · <span data-i18n="biz_vat">Btw-id</span> NL005424795B25 · Kustrif 115, 8224 BJ Lelystad</p>
+      <p>
+        &copy; 2026 <span translate="no">Branch</span>. <span data-i18n="footer_rights">Alle rechten voorbehouden.</span>
+        · <a href="/admin" class="text-white/60 underline-offset-4 hover:text-white hover:underline transition-colors duration-200">Staff login</a>
+        · <a href="/portal/login" class="text-white/60 underline-offset-4 hover:text-white hover:underline transition-colors duration-200">Team login</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="nav.js"></script>
+  <!-- EXTERNAL TRANSLATION SCRIPT -->
+  <script src="consent.js"></script>
+  <script src="christmas.js"></script>
+  <script src="translations.js"></script>
+  <script src="analytics.js" defer></script>
+
+</body>
+</html>
