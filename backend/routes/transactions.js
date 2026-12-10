@@ -51,6 +51,11 @@ router.post("/", apiKeyAuth, async (req, res) => {
   const client = req.client;
   const body = req.body || {};
 
+  // Fixed-price clients have no API key; this guards a client changed by hand.
+  if (client.billing_type === "fixed_monthly") {
+    return res.status(403).json({ error: "This client isn't billed per transaction" });
+  }
+
   const validationError = validatePayload(body, client);
   if (validationError) {
     logRequest("rejected", { reason: validationError, client_id: body.client_id, body });

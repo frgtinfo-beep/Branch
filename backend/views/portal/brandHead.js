@@ -273,7 +273,7 @@ const PORTAL_SCRIPT = `
 
   const STATUS_LABELS = { todo: "To do", bezig: "Bezig", klaar: "Klaar" };
   const PRIORITY_LABELS = { hoog: "Hoog", gemiddeld: "Gemiddeld", laag: "Laag" };
-  const ROLE_LABELS = { admin: "Admin", bestuur: "Bestuur", teamlid: "Teamlid" };
+  const ROLE_LABELS = { admin: "Admin", bestuur: "Bestuur", teamlid: "Teamlid", jurist: "Jurist" };
   const COLLABORATION_LABELS = { prospect: "Prospect", in_gesprek: "In gesprek", actieve_klant: "Actieve klant", afgerond: "Afgerond" };
 
   // Modals: focus moves in on open, Escape and backdrop click close, Tab stays inside,
@@ -314,13 +314,17 @@ const PORTAL_SCRIPT = `
   });
 </script>`;
 
+// The jurist only works with tasks, the calendar and clients; items with a
+// `roles` list are hidden for everyone else (the routes enforce the same).
+const STAFF_ROLES = ["admin", "bestuur", "teamlid"];
+
 const NAV_ITEMS = [
   { href: "/portal", label: "Taken", key: "tasks" },
   { href: "/portal/calendar", label: "Kalender", key: "calendar" },
-  { href: "/portal/availability", label: "Beschikbaarheid", key: "availability" },
+  { href: "/portal/availability", label: "Beschikbaarheid", key: "availability", roles: STAFF_ROLES },
   { href: "/portal/clients", label: "Klanten", key: "clients" },
-  { href: "/portal/registrations", label: "Aanmeldingen", key: "registrations" },
-  { href: "/portal/reports", label: "Rapportages", key: "reports" },
+  { href: "/portal/registrations", label: "Aanmeldingen", key: "registrations", roles: STAFF_ROLES },
+  { href: "/portal/reports", label: "Rapportages", key: "reports", roles: STAFF_ROLES },
 ];
 
 function initials(name) {
@@ -336,7 +340,7 @@ function initials(name) {
 // role/active are trusted server-side values (from req.session.portalUser and
 // the calling route), name is a user-entered string and must be escaped.
 function portalNav({ active, role, name }) {
-  const links = NAV_ITEMS.map(
+  const links = NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(role)).map(
     (item) =>
       `<a href="${item.href}"${item.key === active ? ' aria-current="page"' : ""}>${item.label}</a>`,
   ).join("");

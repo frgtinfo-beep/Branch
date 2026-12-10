@@ -2,7 +2,7 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
 const { registrations } = require("../db");
-const { requirePortalPage, requirePortalApi } = require("../middleware/portalAuth");
+const { requirePortalPage, requirePortalApi, requireRole, requirePageRole } = require("../middleware/portalAuth");
 const { sendRegistrationTeamEmail, sendRegistrationConfirmationEmail } = require("../services/emailService");
 const { registrationsPage } = require("../views/portal/registrations");
 
@@ -103,11 +103,11 @@ router.post("/api/free-site", async (req, res) => {
 
 // --- Portal ---
 
-router.get("/portal/registrations", requirePortalPage, (req, res) => {
+router.get("/portal/registrations", requirePortalPage, requirePageRole("admin", "bestuur", "teamlid"), (req, res) => {
   res.send(registrationsPage(req.session.portalUser));
 });
 
-router.get("/api/portal/registrations", requirePortalApi, async (req, res) => {
+router.get("/api/portal/registrations", requirePortalApi, requireRole("admin", "bestuur", "teamlid"), async (req, res) => {
   const filter = STATUSES.includes(req.query.status) ? { status: req.query.status } : {};
   const col = await registrations();
   const [rows, counts] = await Promise.all([
@@ -120,7 +120,7 @@ router.get("/api/portal/registrations", requirePortalApi, async (req, res) => {
   });
 });
 
-router.patch("/api/portal/registrations/:id", requirePortalApi, async (req, res) => {
+router.patch("/api/portal/registrations/:id", requirePortalApi, requireRole("admin", "bestuur", "teamlid"), async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: "Ongeldig id" });
 

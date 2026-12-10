@@ -76,6 +76,7 @@ ${portalNav({ active: "settings", role, name })}
         <select id="u-role">
           <option value="teamlid">Teamlid</option>
           <option value="bestuur">Bestuur</option>
+          <option value="jurist">Jurist</option>
           <option value="admin">Admin</option>
         </select>
       </label>

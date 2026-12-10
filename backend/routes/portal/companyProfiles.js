@@ -44,9 +44,9 @@ function toObjectId(value) {
 // used by both the list and detail endpoints so the gating logic can't drift
 // between them. Contract PDFs are at least as sensitive as the board fields
 // (collaboration status, contract value, notes), so they're gated the same
-// way: Admin/Bestuur only.
+// way: Admin/Bestuur/Jurist only.
 function projectionForRole(role) {
-  return role === "admin" || role === "bestuur" ? {} : { board: 0, contractFile: 0 };
+  return role === "admin" || role === "bestuur" || role === "jurist" ? {} : { board: 0, contractFile: 0 };
 }
 
 function serializeProfile(profile) {
@@ -86,6 +86,8 @@ router.get("/portal/clients", requirePortalPage, (req, res) => {
 });
 
 router.get("/portal/clients/:id", requirePortalPage, (req, res) => {
+  // The id is written into the page's script, so only a real id may reach it.
+  if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.redirect("/portal/clients");
   res.send(clientDetailPage(req.session.portalUser, req.params.id));
 });
 
@@ -278,7 +280,7 @@ router.post("/api/portal/company-profiles/:id/contract", requirePortalApi, requi
   res.status(201).json(serializeProfile(result));
 });
 
-router.get("/api/portal/company-profiles/:id/contract", requirePortalApi, requireRole("admin", "bestuur"), async (req, res) => {
+router.get("/api/portal/company-profiles/:id/contract", requirePortalApi, requireRole("admin", "bestuur", "jurist"), async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: "Invalid company profile id" });
 

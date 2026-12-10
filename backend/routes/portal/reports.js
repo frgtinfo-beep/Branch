@@ -1,7 +1,7 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
 const { timeEntries } = require("../../db");
-const { requirePortalPage, requirePortalApi } = require("../../middleware/portalAuth");
+const { requirePortalPage, requirePortalApi, requireRole, requirePageRole } = require("../../middleware/portalAuth");
 const { reportsPage } = require("../../views/portal/reports");
 
 const router = express.Router();
@@ -45,11 +45,11 @@ function resolveRange(period, dateStr) {
   return { from: toDateString(firstOfMonth), to: toDateString(lastOfMonth) };
 }
 
-router.get("/portal/reports", requirePortalPage, (req, res) => {
+router.get("/portal/reports", requirePortalPage, requirePageRole("admin", "bestuur", "teamlid"), (req, res) => {
   res.send(reportsPage(req.session.portalUser));
 });
 
-router.get("/api/portal/reports/hours", requirePortalApi, async (req, res) => {
+router.get("/api/portal/reports/hours", requirePortalApi, requireRole("admin", "bestuur", "teamlid"), async (req, res) => {
   const period = req.query.period === "week" ? "week" : "month";
   const { from, to } = resolveRange(period, req.query.date);
 

@@ -40,7 +40,7 @@
   // The API runs on a host that sleeps when idle; the first request can take up to a minute.
   // Wake it as soon as someone starts filling in the form, tell them if a send is slow,
   // and retry once or twice if the host answers "not ready yet" (502/503/504).
-  const API_BASE = 'https://branchdb.onrender.com';
+  const API_BASE = ''; // same origin: www.branch.nu serves the API
   let warmedUp = false;
   form.addEventListener('focusin', () => {
     if (warmedUp) return;
@@ -95,7 +95,7 @@
     setStatus(t('fw_sending'), 'info');
 
     try {
-      const response = await postWithPatience(API_BASE + '/api/free-site', payload);
+      const response = await postWithPatience('/api/free-site', payload);
 
       if (response.ok) {
         form.reset();

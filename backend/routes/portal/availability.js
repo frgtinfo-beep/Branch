@@ -1,7 +1,7 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
 const { availability, users } = require("../../db");
-const { requirePortalPage, requirePortalApi } = require("../../middleware/portalAuth");
+const { requirePortalPage, requirePortalApi, requireRole, requirePageRole } = require("../../middleware/portalAuth");
 const { availabilityPage } = require("../../views/portal/availability");
 
 const router = express.Router();
@@ -21,11 +21,11 @@ function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
-router.get("/portal/availability", requirePortalPage, (req, res) => {
+router.get("/portal/availability", requirePortalPage, requirePageRole("admin", "bestuur", "teamlid"), (req, res) => {
   res.send(availabilityPage(req.session.portalUser));
 });
 
-router.get("/api/portal/availability", requirePortalApi, async (req, res) => {
+router.get("/api/portal/availability", requirePortalApi, requireRole("admin", "bestuur", "teamlid"), async (req, res) => {
   const year = Number(req.query.year);
   const month = Number(req.query.month); // 1-indexed
   if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
@@ -72,7 +72,7 @@ router.get("/api/portal/availability", requirePortalApi, async (req, res) => {
   });
 });
 
-router.put("/api/portal/availability/:personId/:date", requirePortalApi, async (req, res) => {
+router.put("/api/portal/availability/:personId/:date", requirePortalApi, requireRole("admin", "bestuur", "teamlid"), async (req, res) => {
   const personId = toObjectId(req.params.personId);
   if (!personId) return res.status(400).json({ error: "Invalid personId" });
   if (!DATE_PATTERN.test(req.params.date)) {

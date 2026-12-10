@@ -100,12 +100,20 @@ only run it against test data.
 `ADMIN_PASSWORD_HASH`) shows each client's mandate status, current unbilled
 total, and collection history.
 
-### Adding a second client later
+### Adding a client
 
-`npm run seed-client -- --client-id <id> --name ... --email ... --fee ...`
-with a different flat fee/currency, then send them the
-onboarding link it prints. Nothing else changes — routes, the billing job, and the
-admin view are all client-agnostic.
+Log in to `/admin`, fill in the form and choose how the client pays:
+
+- **Fee per transaction:** their website reports transactions with the API key
+  shown once after adding. Invoiced afterwards.
+- **Fixed amount per month:** no API key. Invoiced in advance for the month
+  starting on the collection date, once they have signed a mandate.
+
+Send the client the link. They make a EUR 0.01 payment through Mollie, which
+creates the SEPA mandate. A link works for 14 days, closes once the mandate is
+signed, and is stored only as a hash: use **New link** to replace it (also when
+a client changes bank account). **Stop** ends invoices and debits for a client.
+Each of these actions emails Branch.
 
 ### Switching test → live
 

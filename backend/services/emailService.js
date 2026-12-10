@@ -33,7 +33,9 @@ async function sendInvoiceEmail({ client, invoice, pdf, collectionDay }) {
         <p>Beste ${escapeHtml(client.name)},</p>
         <p>
           In de bijlage vindt u factuur <strong>${escapeHtml(invoice.number)}</strong> voor
-          ${invoice.transaction_count} verwerkte transactie(s).
+          ${invoice.billing_type === "fixed_monthly"
+            ? `uw vaste maandbedrag (${nlDate(invoice.first_day)} t/m ${nlDate(invoice.last_day)})`
+            : `${invoice.transaction_count} verwerkte transactie(s)`}.
         </p>
         <p>
           Het totaalbedrag van <strong>${eur(invoice.total_cents)}</strong> (incl. ${invoice.vat_rate}% btw)

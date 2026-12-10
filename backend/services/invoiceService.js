@@ -65,4 +65,34 @@ function buildInvoiceSnapshot({ client, txns, number, invoiceDate }) {
   };
 }
 
-module.exports = { nextInvoiceNumber, buildInvoiceSnapshot, localDay };
+// A fixed-price client pays in advance: the invoice covers the calendar month
+// that starts on the collection date.
+function buildFixedInvoiceSnapshot({ client, number, invoiceDate, collectionDate }) {
+  const subtotalCents = Math.round(Number(client.monthly_amount) * 100);
+  if (!Number.isInteger(subtotalCents) || subtotalCents <= 0) throw new Error("Client has no valid monthly amount");
+  const vatCents = Math.round((subtotalCents * VAT_RATE_PERCENT) / 100);
+  const { year, month } = localCalendarDate(collectionDate);
+  return {
+    billing_type: "fixed_monthly",
+    number,
+    date: localDay(invoiceDate),
+    first_day: localDay(new Date(Date.UTC(year, month - 1, 1, 12))),
+    last_day: localDay(new Date(Date.UTC(year, month, 0, 12))),
+    transaction_count: 0,
+    fee_cents: subtotalCents,
+    subtotal_cents: subtotalCents,
+    vat_rate: VAT_RATE_PERCENT,
+    vat_cents: vatCents,
+    total_cents: subtotalCents + vatCents,
+    savings_cents_per_transaction: 0,
+    daily: [],
+    client: {
+      client_id: client.client_id,
+      name: client.name,
+      address_lines: client.address_lines || [],
+      email: client.billing_email,
+    },
+  };
+}
+
+module.exports = { nextInvoiceNumber, buildInvoiceSnapshot, buildFixedInvoiceSnapshot, localDay };

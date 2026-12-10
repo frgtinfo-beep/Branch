@@ -1,6 +1,6 @@
 const projectsList = document.getElementById("projects-list");
 const projectsState = document.getElementById("projects-state");
-const apiBaseUrl = "https://branchdb.onrender.com";
+const apiBaseUrl = "";
 
 // translations.js exposes the active language; fall back to Dutch copy if it hasn't loaded
 const FALLBACK = {

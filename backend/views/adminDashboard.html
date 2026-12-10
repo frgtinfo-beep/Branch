@@ -77,6 +77,21 @@
   #close-history:hover { background: #f3f4f6; color: var(--text-dark); }
   .empty-row td { text-align: center; color: var(--text-light); padding: 28px 18px; font-size: 0.85rem; }
 
+  #add-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px; }
+  #add-form label { display: block; font-size: 0.8rem; font-weight: 600; }
+  #add-form input, #add-form select, #add-form textarea, #link-url, #link-key { display: block; width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 1rem; background: #fff; }
+  .btn-primary { background: var(--branch-blue); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn-primary:disabled { opacity: 0.6; cursor: default; }
+  .btn-small { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .full { grid-column: 1 / -1; }
+  #add-error { color: #991b1b; margin: 0; font-size: 0.85rem; }
+  .hint { color: var(--text-light); font-size: 0.82rem; margin: 0; }
+  .block { margin-bottom: 24px; }
+  #link-panel { padding: 18px; }
+  #link-panel h3 { margin: 0 0 6px; font-size: 1rem; }
+  #link-panel button { margin: 8px 0 12px; }
+  @media (max-width: 640px) { #add-form { grid-template-columns: 1fr; } }
+
   @media (prefers-reduced-motion: reduce) {
     main, #history { animation: none; }
   }
@@ -102,10 +117,41 @@
 
     <div class="stat-grid" id="stat-grid"></div>
 
+    <div class="card block" id="link-panel" hidden>
+      <h3 id="link-title"></h3>
+      <p class="hint" id="link-hint"></p>
+      <input id="link-url" aria-label="Payment link" readonly>
+      <button class="btn-primary" id="link-copy" type="button">Copy link</button>
+      <div id="key-wrap" hidden>
+        <p class="hint">API key for their website's server. Shown once; don't email it or put it in browser code.</p>
+        <input id="link-key" aria-label="API key" readonly>
+        <button class="btn-small" id="key-copy" type="button">Copy API key</button>
+      </div>
+      <div><button class="btn-small" id="link-close" type="button">Done</button></div>
+    </div>
+
+    <div class="card block">
+      <form id="add-form" autocomplete="off">
+        <label>Business name<input id="f-name" required maxlength="120"></label>
+        <label>Billing email<input id="f-email" type="email" required maxlength="254"></label>
+        <label>How they pay
+          <select id="f-type">
+            <option value="per_transaction">Fee per transaction</option>
+            <option value="fixed_monthly">Fixed amount per month</option>
+          </select>
+        </label>
+        <label>Amount in EUR, excl. btw<input id="f-amount" inputmode="decimal" required placeholder="3.00"></label>
+        <label class="full">Invoice address<textarea id="f-address" rows="3" required maxlength="300"></textarea></label>
+        <p class="hint full" id="f-preview"></p>
+        <p class="full" id="add-error" role="alert" hidden></p>
+        <div class="full"><button class="btn-primary" id="add-submit" type="submit">Add client and make link</button></div>
+      </form>
+    </div>
+
     <div class="card">
       <table id="clients-table">
         <thead>
-          <tr><th>Client</th><th>Mandate</th><th>Unbilled total</th><th>Currency</th></tr>
+          <tr><th>Client</th><th>Mandate</th><th>Pays</th><th>Unbilled total</th><th></th></tr>
         </thead>
         <tbody id="clients-body"></tbody>
       </table>
@@ -176,7 +222,7 @@
       body.innerHTML = "";
 
       if (clients.length === 0) {
-        body.innerHTML = '<tr class="empty-row"><td colspan="4">No clients yet.</td></tr>';
+        body.innerHTML = '<tr class="empty-row"><td colspan="5">No clients yet.</td></tr>';
         return;
       }
 
@@ -187,9 +233,17 @@
         row.innerHTML =
           '<td data-label="Client"><span class="client-name"><span class="client-avatar">' + escapeHtml(initials(client.name)) + '</span>' + escapeHtml(client.name) + '</span></td>' +
           '<td data-label="Mandate">' + statusBadge(client.mandate_status || "none") +
+            (client.active ? "" : " " + statusBadge("stopped")) +
             (client.collection_paused ? " " + statusBadge("paused") : "") + "</td>" +
+          '<td data-label="Pays">' + formatMoney(client.price, client.currency) + (client.billing_type === "fixed_monthly" ? " / month" : " / transaction") + "</td>" +
           '<td data-label="Unbilled total" class="money">' + formatMoney(client.unbilled_total, client.currency) + "</td>" +
-          '<td data-label="Currency">' + escapeHtml(client.currency) + "</td>";
+          '<td data-label="Actions">' + (client.active ? '<button class="btn-small" data-act="link">New link</button> ' : "") +
+            '<button class="btn-small" data-act="toggle">' + (client.active ? "Stop" : "Resume") + "</button></td>";
+        row.querySelectorAll("[data-act]").forEach((button) => button.addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (button.dataset.act === "link") makeLink(client, button);
+          else toggleActive(client, button);
+        }));
         row.addEventListener("click", () => loadHistory(client.client_id, client.name));
         body.appendChild(row);
       });
@@ -227,6 +281,93 @@
       document.getElementById("history").style.display = "block";
       document.getElementById("history").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
+
+    const el = (id) => document.getElementById(id);
+
+    async function post(url, data) {
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      if (response.status === 401) { window.location.href = "/admin/login"; }
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Something went wrong. Try again.");
+      return result;
+    }
+
+    function showLink(result) {
+      el("link-title").textContent = "Payment link for " + result.name;
+      el("link-hint").textContent = "Send this to the client. It works once, until " + formatDate(result.expires_at) + ", and is only shown now.";
+      el("link-url").value = result.link;
+      el("link-key").value = result.api_key || "";
+      el("key-wrap").hidden = !result.api_key;
+      el("link-panel").hidden = false;
+      el("link-panel").scrollIntoView({ block: "center" });
+    }
+
+    async function copy(id, button) {
+      const label = button.textContent;
+      try { await navigator.clipboard.writeText(el(id).value); button.textContent = "Copied"; }
+      catch { el(id).select(); button.textContent = "Press Cmd/Ctrl+C"; }
+      setTimeout(() => { button.textContent = label; }, 1800);
+    }
+    el("link-copy").addEventListener("click", (e) => copy("link-url", e.currentTarget));
+    el("key-copy").addEventListener("click", (e) => copy("link-key", e.currentTarget));
+    el("link-close").addEventListener("click", () => {
+      el("link-panel").hidden = true; el("link-url").value = ""; el("link-key").value = "";
+    });
+
+    async function makeLink(client, button) {
+      if (!confirm("Make a new payment link for " + client.name + "? Any earlier link stops working. An active mandate keeps working.")) return;
+      button.disabled = true;
+      try { showLink(await post("/api/admin/clients/" + encodeURIComponent(client.client_id) + "/onboarding-link", {})); }
+      catch (error) { alert(error.message); }
+      button.disabled = false;
+    }
+
+    async function toggleActive(client, button) {
+      const message = client.active
+        ? "Stop " + client.name + "? No new invoices or debits. Debits already sent to Mollie are not cancelled."
+        : "Resume " + client.name + "? Invoices and debits start again, including any invoice still open.";
+      if (!confirm(message)) return;
+      button.disabled = true;
+      try {
+        await post("/api/admin/clients/" + encodeURIComponent(client.client_id) + "/active", { active: !client.active });
+        await loadClients();
+      } catch (error) { alert(error.message); button.disabled = false; }
+    }
+
+    let vatRate = null;
+    function preview() {
+      const amount = Number(el("f-amount").value.replace(",", "."));
+      const fixed = el("f-type").value === "fixed_monthly";
+      let text = fixed ? "Invoiced in advance, about a week before the 1st. Starts after they sign." : "Invoiced monthly for the transactions their website reports.";
+      if (amount > 0 && vatRate !== null) {
+        const cents = Math.round(amount * 100);
+        text = formatMoney((cents + Math.round(cents * vatRate / 100)) / 100, "EUR") + " incl. " + vatRate + "% btw per " + (fixed ? "month. " : "transaction (btw is rounded on the invoice total). ") + text;
+      }
+      el("f-preview").textContent = text;
+    }
+    el("f-amount").addEventListener("input", preview);
+    el("f-type").addEventListener("change", preview);
+    fetch("/api/admin/vat-rate").then((r) => r.ok ? r.json() : null).then((d) => { if (d) vatRate = d.vat_rate; preview(); });
+
+    el("add-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      el("add-error").hidden = true;
+      el("add-submit").disabled = true;
+      try {
+        const result = await post("/api/admin/clients", {
+          name: el("f-name").value, email: el("f-email").value, address: el("f-address").value,
+          billing_type: el("f-type").value, amount: el("f-amount").value,
+        });
+        el("add-form").reset();
+        preview();
+        showLink(result);
+        loadClients();
+      } catch (error) {
+        el("add-error").textContent = error.message;
+        el("add-error").hidden = false;
+      }
+      el("add-submit").disabled = false;
+    });
 
     document.getElementById("close-history").addEventListener("click", () => {
       document.getElementById("history").style.display = "none";

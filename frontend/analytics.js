@@ -10,8 +10,7 @@
   }
 
   var host = location.hostname;
-  var sameOrigin = host === "localhost" || host === "127.0.0.1" || /onrender\.com$/.test(host);
-  var ENDPOINT = sameOrigin ? "/api/collect" : "https://branchdb.onrender.com/api/collect";
+  var ENDPOINT = "/api/collect";
 
   function device() {
     var w = window.innerWidth || screen.width;

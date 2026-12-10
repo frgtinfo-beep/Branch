@@ -9,7 +9,8 @@ const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const { clients, transactions } = require("../db");
-const { buildInvoiceSnapshot } = require("../services/invoiceService");
+const { buildInvoiceSnapshot, buildFixedInvoiceSnapshot } = require("../services/invoiceService");
+const { startOfNextMonthLocal } = require("../utils/dates");
 const { renderInvoicePdf } = require("../services/invoicePdf");
 
 function parseArgs(argv) {
@@ -28,13 +29,17 @@ async function main() {
   const client = await (await clients()).findOne({ client_id: args["client-id"] });
   if (!client) throw new Error(`Unknown client ${args["client-id"]}`);
 
+  const fixed = client.billing_type === "fixed_monthly";
   const txns = await (await transactions())
     .find({ client_id: client.client_id, billed: false, billing_run_id: null, cancelled: { $ne: true } })
     .sort({ occurred_at: 1 })
     .toArray();
-  if (txns.length === 0) throw new Error("Nothing to invoice yet");
+  if (!fixed && txns.length === 0) throw new Error("Nothing to invoice yet");
 
-  const invoice = buildInvoiceSnapshot({ client, txns, number: "CONCEPT", invoiceDate: new Date() });
+  const now = new Date();
+  const invoice = fixed
+    ? buildFixedInvoiceSnapshot({ client, number: "CONCEPT", invoiceDate: now, collectionDate: startOfNextMonthLocal(now) })
+    : buildInvoiceSnapshot({ client, txns, number: "CONCEPT", invoiceDate: now });
   fs.writeFileSync(args.out, await renderInvoicePdf(invoice));
   console.log(`${invoice.transaction_count} transactions, total € ${(invoice.total_cents / 100).toFixed(2)} -> ${args.out}`);
   process.exit(0);

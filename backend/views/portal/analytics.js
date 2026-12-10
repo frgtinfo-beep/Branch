@@ -2,7 +2,9 @@ const { PORTAL_BRAND_HEAD, PORTAL_SCRIPT, portalNav } = require("./brandHead");
 
 // Website analytics dashboard (admin + bestuur). Client code sits inside a
 // template literal, so it avoids backticks and template placeholders.
-function analyticsPage({ name, role }) {
+function analyticsPage({ name, role }, sites) {
+  // Safe inside a <script>: "<" can't close the tag
+  const sitesJson = JSON.stringify(sites.map(({ id, name, url }) => ({ id, name, url }))).replace(/</g, "\\u003c");
   return `<!doctype html>
 <html lang="nl">
 <head>
@@ -74,7 +76,40 @@ ${PORTAL_BRAND_HEAD}
   .empty-state { text-align: center; padding: 48px 20px; }
   .empty-state h2 { font-size: 1.1rem; margin: 0 0 6px; color: var(--ink); }
   .privacy-note { margin-top: 20px; font-size: 0.8rem; color: var(--text-light); }
-  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+  /* Website switcher */
+  .site-tabs { max-width: 100%; display: flex; gap: 6px; overflow-x: auto; margin: 0 0 20px; padding: 2px 2px 6px; scrollbar-width: thin; }
+  .site-tabs a { flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-2); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .site-tabs a:hover { color: var(--ink); border-color: var(--text-light); }
+  .site-tabs a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--background); }
+  .site-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: -6px 0 16px; }
+  .site-head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--ink); }
+  .site-head a { font-size: 0.85rem; color: var(--text-light); }
+
+  /* Overview cards */
+  .site-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; }
+  .site-card { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: inherit; text-decoration: none; transition: border-color 120ms ease, transform 120ms ease, box-shadow 120ms ease; }
+  .site-card:hover { border-color: var(--primary); box-shadow: 0 6px 18px -10px var(--shadow-strong); }
+  .site-card:active { transform: scale(0.99); }
+  .site-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .site-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .site-card h3 { min-width: 0; margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .site-card .host { font-size: 0.78rem; color: var(--text-light); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.2em; }
+  .site-card .live-mini { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-light); }
+  .site-card .live-mini .live-dot { width: 7px; height: 7px; }
+  .site-card .live-mini.idle .live-dot { background: var(--border); animation: none; }
+  .site-card .nums { display: flex; align-items: baseline; gap: 14px; margin-top: 8px; }
+  .site-card .big { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); line-height: 1; font-variant-numeric: tabular-nums; }
+  .site-card .small { font-size: 0.8rem; color: var(--text-light); }
+  .site-card .delta { margin-top: 2px; }
+  .spark { display: block; width: 100%; height: 44px; margin-top: 10px; }
+  .spark path.area { fill: color-mix(in srgb, var(--primary) 14%, transparent); }
+  .spark path.line { fill: none; stroke: var(--primary); stroke-width: 1.75; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .site-card.no-data .spark path.line { stroke: var(--border); }
+  .overview-total { margin: 0 0 16px; color: var(--text-light); font-size: 0.9rem; }
+  .overview-total strong { color: var(--ink); }
+  .overview-total .delta { margin: 0; }
+  pre.snippet { margin: 14px auto 0; max-width: 640px; text-align: left; white-space: pre-wrap; word-break: break-all; font-size: 0.8rem; background: var(--surface-sunken); border-radius: 8px; padding: 12px 14px; color: var(--text-dark); }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } .site-card { transition: none; } }
 </style>
 </head>
 <body>
@@ -83,7 +118,7 @@ ${portalNav({ active: "analytics", role, name })}
   <div class="an-head">
     <div class="an-head-left">
       <h1>Analytics</h1>
-      <span class="live" id="live" title="Unieke bezoekers in de afgelopen 30 minuten"><span class="live-dot" aria-hidden="true"></span><span id="live-count">–</span> nu op de site</span>
+      <span class="live" id="live" title="Unieke bezoekers in de afgelopen 30 minuten"><span class="live-dot" aria-hidden="true"></span><span><span id="live-count">–</span> <span id="live-where">nu online</span></span></span>
     </div>
     <div class="seg" role="group" aria-label="Periode">
       <button type="button" data-days="7" aria-pressed="false">7 dagen</button>
@@ -91,6 +126,8 @@ ${portalNav({ active: "analytics", role, name })}
       <button type="button" data-days="90" aria-pressed="false">90 dagen</button>
     </div>
   </div>
+
+  <nav class="site-tabs" id="site-tabs" aria-label="Websites"></nav>
 
   <div id="content" aria-busy="true">
     <p class="muted">Laden…</p>
@@ -101,19 +138,31 @@ ${portalNav({ active: "analytics", role, name })}
 
 ${PORTAL_SCRIPT}
 <script>
+  const SITES = ${sitesJson};
   const EVENT_LABELS = {
     contact_link: "Contact-links", start_project: "Knop “Start een project”", package_cta: "Pakket-knoppen", view_packages: "Knop “Bekijk pakketten”",
     whatsapp: "WhatsApp", phone: "Telefoonnummer", email: "E-mailadres", package_details: "“Alle features” geopend",
-    form_submit: "Contactformulier verstuurd", language: "Taal gewisseld", legal_link: "Juridische pagina's", portal_link: "Portal-login",
+    form_submit: "Formulier verstuurd", language: "Taal gewisseld", legal_link: "Juridische pagina's", portal_link: "Portal-login",
+    booking: "Afspraak / boeken", social: "Social media", outbound: "Externe links", download: "Downloads",
   };
-  const PAGE_NAMES = { "/index.html": "Home", "/about.html": "Over ons", "/contact.html": "Contact", "/projects.html": "Projecten", "/privacy.html": "Privacybeleid", "/terms.html": "Algemene voorwaarden", "/refund.html": "Restitutiebeleid", "/cookies.html": "Cookiebeleid" };
+  const BRANCH_PAGE_NAMES = { "/index.html": "Home", "/about.html": "Over ons", "/contact.html": "Contact", "/projects.html": "Projecten", "/privacy.html": "Privacybeleid", "/terms.html": "Algemene voorwaarden", "/refund.html": "Restitutiebeleid", "/cookies.html": "Cookiebeleid" };
+  const LANG_NAMES = { nl: "Nederlands", en: "Engels", de: "Duits", fr: "Frans", es: "Spaans", pt: "Portugees", tr: "Turks", ar: "Arabisch", pl: "Pools" };
   const nf = new Intl.NumberFormat("nl-NL");
   const fmtDay = new Intl.DateTimeFormat("nl-NL", { weekday: "short", day: "numeric", month: "short" });
   const fmtShort = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short" });
   let days = 30;
   try { days = Number(localStorage.getItem("portal-analytics-days")) || 30; } catch (e) {}
   if ([7, 30, 90].indexOf(days) === -1) days = 30;
+  // "" = overview of all websites, otherwise a site id
+  let site = siteFromUrl();
   let data = null;
+
+  function siteFromUrl() {
+    const id = new URLSearchParams(location.search).get("site") || "";
+    return SITES.some((s) => s.id === id) ? id : "";
+  }
+  function siteById(id) { return SITES.find((s) => s.id === id); }
+  function hostOf(url) { try { const u = new URL(url); return (u.hostname + u.pathname).replace(/^www\\./, "").replace(/\\/$/, ""); } catch (e) { return ""; } }
 
   function parseDay(s) { const p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
 
@@ -210,83 +259,229 @@ ${PORTAL_SCRIPT}
     wrap.addEventListener("mouseleave", () => { wrap.classList.remove("hovering"); tip.classList.remove("show"); });
   }
 
+  // --- website switcher
+
+  function renderTabs() {
+    const link = (id, label) => '<a href="' + (id ? "?site=" + encodeURIComponent(id) : "?") + '" data-site="' + escapeHtmlClient(id) + '"' + (id === site ? ' aria-current="page"' : "") + ">" + escapeHtmlClient(label) + "</a>";
+    document.getElementById("site-tabs").innerHTML = link("", "Alle websites") + SITES.map((s) => link(s.id, s.name)).join("");
+    const current = document.querySelector('.site-tabs [aria-current="page"]');
+    if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function goTo(id, push) {
+    site = id;
+    if (push) history.pushState(null, "", id ? "?site=" + encodeURIComponent(id) : location.pathname);
+    document.title = (id ? siteById(id).name + " · " : "") + "Analytics — Branch Team Tool";
+    data = null;
+    renderTabs();
+    document.getElementById("content").innerHTML = '<p class="muted">Laden…</p>';
+    load();
+  }
+
+  // Plain left-clicks on a site link switch in place; others (new tab) behave as links
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[data-site]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    goTo(a.dataset.site, true);
+  });
+  window.addEventListener("popstate", () => goTo(siteFromUrl(), false));
+
+  // --- overview of all websites
+
+  function sparkline(values) {
+    const W = 100, H = 40, max = Math.max.apply(null, values.concat([1]));
+    const step = values.length > 1 ? W / (values.length - 1) : W;
+    const pts = values.map((v, i) => (i * step).toFixed(2) + " " + (H - 2 - v / max * (H - 4)).toFixed(2));
+    const line = "M" + pts.join(" L");
+    return '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="' + line + " L" + W + " " + H + " L0 " + H + ' Z"></path><path class="line" d="' + line + '"></path></svg>';
+  }
+
+  function renderOverview() {
+    const content = document.getElementById("content");
+    const totalLive = data.sites.reduce((a, s) => a + s.liveVisitors, 0);
+    document.getElementById("live-count").textContent = nf.format(totalLive);
+    document.getElementById("live-where").textContent = "nu op alle websites";
+    const totalNow = data.sites.reduce((a, s) => a + s.totals.current.visits, 0);
+    const totalBefore = data.sites.reduce((a, s) => a + s.totals.previous.visits, 0);
+    // Busiest sites first; Branch stays first among equals
+    const sorted = data.sites.slice().sort((a, b) => b.totals.current.visits - a.totals.current.visits);
+
+    content.innerHTML =
+      '<p class="overview-total"><strong>' + nf.format(totalNow) + "</strong> bezoeken op " + data.sites.length + " websites · " +
+      fmtShort.format(parseDay(data.range.from)) + " – " + fmtShort.format(parseDay(data.range.to)) + " · " + delta(totalNow, totalBefore) + "</p>" +
+      '<div class="site-grid">' + sorted.map((s) => {
+        const t = s.totals;
+        const hasData = t.current.visits || t.previous.visits;
+        return '<a class="site-card' + (hasData ? "" : " no-data") + '" href="?site=' + encodeURIComponent(s.id) + '" data-site="' + escapeHtmlClient(s.id) + '">' +
+          '<div class="site-card-top"><h3>' + escapeHtmlClient(s.name) + '</h3><span class="live-mini' + (s.liveVisitors ? "" : " idle") + '" title="Unieke bezoekers in de afgelopen 30 minuten"><span class="live-dot" aria-hidden="true"></span>' + nf.format(s.liveVisitors) + " nu</span></div>" +
+          '<span class="host">' + escapeHtmlClient(hostOf(s.url)) + "</span>" +
+          (hasData
+            ? '<div class="nums"><span class="big">' + nf.format(t.current.visits) + '</span><span class="small">bezoeken · ' + nf.format(t.current.pageviews) + " paginaweergaven</span></div>" + delta(t.current.visits, t.previous.visits)
+            : '<div class="nums"><span class="small">Nog geen bezoekersdata</span></div>') +
+          sparkline(s.daily) + "</a>";
+      }).join("") + "</div>";
+  }
+
+  // --- one website
+
+  function snippetFor(id) {
+    return '&lt;script src="https://branch.nu/site-analytics.js" data-site="' + escapeHtmlClient(id) + '" defer&gt;&lt;/script&gt;';
+  }
+
+  function siteHead() {
+    const s = data.site;
+    return '<div class="site-head"><h2>' + escapeHtmlClient(s.name) + "</h2>" + (s.url ? '<a href="' + escapeHtmlClient(s.url) + '" target="_blank" rel="noopener">' + escapeHtmlClient(hostOf(s.url)) + " ↗</a>" : "") + "</div>";
+  }
+
+  function chartSection() {
+    return '<section class="portal-card" aria-labelledby="h-visits"><div class="card-head"><h2 class="section-title" id="h-visits">Bezoeken per dag</h2><span class="card-sub">' + fmtShort.format(parseDay(data.range.from)) + " – " + fmtShort.format(parseDay(data.range.to)) + "</span></div>" +
+      '<div class="chart-wrap" id="visits-chart"></div>' +
+      '<details class="table-view"><summary>Toon als tabel</summary><div class="table-wrap"><table class="data"><thead><tr><th scope="col">Dag</th><th scope="col" class="right">Bezoeken</th><th scope="col" class="right">Paginaweergaven</th></tr></thead><tbody>' +
+      data.daily.slice().reverse().map((d) => "<tr><td>" + fmtDay.format(parseDay(d.day)) + '</td><td class="right num">' + nf.format(d.visits) + '</td><td class="right num">' + nf.format(d.pageviews) + "</td></tr>").join("") +
+      "</tbody></table></div></details></section>";
+  }
+
+  function pagesSection(names) {
+    return '<section class="portal-card" aria-labelledby="h-pages"><div class="card-head"><h2 class="section-title" id="h-pages">Populaire pagina’s</h2><span class="card-sub">paginaweergaven</span></div>' +
+      barRows(data.pages.map((p) => ({ label: names[p.path] || p.path, value: p.pageviews, note: p.avgSeconds ? "gem. " + formatDuration(p.avgSeconds) + " op de pagina" : "" })), { emptyNote: "Nog geen paginaweergaven." }) + "</section>";
+  }
+
+  function durationSection() {
+    const dur = data.duration;
+    return '<section class="portal-card" aria-labelledby="h-dur"><div class="card-head"><h2 class="section-title" id="h-dur">Hoe lang blijven bezoekers</h2><span class="card-sub">actieve tijd per bezoek</span></div>' +
+      (dur.current.visits
+        ? '<p class="muted" style="margin:-4px 0 14px;">Gemiddeld <strong class="ink">' + formatDuration(dur.current.avgSeconds) + '</strong> · de helft van de bezoeken duurt korter dan <strong class="ink">' + formatDuration(dur.current.medianSeconds) + "</strong></p>" +
+          barRows(dur.buckets.map((b) => ({ label: b.label, value: b.visits, sub: Math.round(b.visits / dur.current.visits * 100) + "%" })))
+        : '<p class="muted" style="margin:0;">Nog geen bezoekduur gemeten in deze periode.</p>') +
+      "</section>";
+  }
+
+  function sourcesSection() {
+    const totalVisits = data.totals.current.visits || 1;
+    const pct = (n) => Math.round((n || 0) / totalVisits * 100) + "%";
+    const langs = Object.keys(data.languages).sort((a, b) => data.languages[b] - data.languages[a]);
+    return '<section class="portal-card" aria-labelledby="h-src"><div class="card-head"><h2 class="section-title" id="h-src">Herkomst</h2><span class="card-sub">binnengekomen via</span></div>' +
+      (data.referrers.length ? barRows(data.referrers.map((r) => ({ label: r.source, value: r.visits }))) : '<p class="muted" style="margin:0;">Nog geen bezoekers via andere websites. Direct bezoek (typen of bladwijzer) telt hier niet mee.</p>') +
+      '<div class="sub-list"><h3>Apparaat</h3>' + barRows([["mobile", "Mobiel"], ["tablet", "Tablet"], ["desktop", "Desktop"]].map((d) => ({ label: d[1], value: data.devices[d[0]] || 0, sub: pct(data.devices[d[0]]) }))) + "</div>" +
+      (langs.length ? '<div class="sub-list"><h3>Taal</h3>' + barRows(langs.map((l) => ({ label: LANG_NAMES[l] || l.toUpperCase(), value: data.languages[l], sub: pct(data.languages[l]) }))) + "</div>" : "") +
+      "</section>";
+  }
+
+  function clickTotalsExcept(skip) {
+    const totals = {};
+    data.events.filter((e) => e.current && skip.indexOf(e.name) === -1).forEach((e) => { totals[e.name] = (totals[e.name] || 0) + e.count; });
+    return totals;
+  }
+  function groupByLabel(names) {
+    const out = {};
+    data.events.filter((e) => e.current && names.indexOf(e.name) !== -1).forEach((e) => { out[e.label || "Onbekend"] = (out[e.label || "Onbekend"] || 0) + e.count; });
+    return out;
+  }
+  function sortedRows(obj, labels) {
+    return Object.keys(obj).sort((a, b) => obj[b] - obj[a]).map((k) => ({ label: (labels && labels[k]) || k, value: obj[k] }));
+  }
+
   function render() {
     const content = document.getElementById("content");
     document.getElementById("live-count").textContent = nf.format(data.liveVisitors);
+    document.getElementById("live-where").textContent = "nu op de site";
     const t = data.totals;
     const hasAny = t.current.visits || t.previous.visits || data.events.length;
     if (!hasAny) {
-      content.innerHTML = '<div class="portal-card empty-state"><h2>Nog geen bezoekersdata</h2><p class="muted" style="margin:0;">Zodra de website met de nieuwe meetcode live staat, verschijnen hier bezoeken en klikken — meestal binnen een paar minuten na het eerste bezoek.</p></div>';
+      content.innerHTML = siteHead() + '<div class="portal-card empty-state"><h2>Nog geen bezoekersdata</h2><p class="muted" style="margin:0;">' +
+        (data.site.id === "branch"
+          ? "Zodra de website met de nieuwe meetcode live staat, verschijnen hier bezoeken en klikken — meestal binnen een paar minuten na het eerste bezoek."
+          : "Zodra deze meetcode op elke pagina van de live site staat (vlak voor &lt;/body&gt;), verschijnen hier bezoeken en klikken:") +
+        "</p>" + (data.site.id === "branch" ? "" : '<pre class="snippet">' + snippetFor(data.site.id) + "</pre>") + "</div>";
       return;
     }
+    if (data.site.id === "branch") renderBranch(); else renderClientSite();
+    renderColumns();
+  }
 
+  // branch.nu: its own script tracks packages and the contact form result
+  function renderBranch() {
+    const t = data.totals;
     const contactClicks = (c) => sumEvents("contact_link", c) + sumEvents("start_project", c) + sumEvents("package_cta", c);
-    let html = '<div class="tiles">' +
+    let html = siteHead() + '<div class="tiles">' +
       tile("Bezoeken", t.current.visits, t.previous.visits, true) +
       tile("Paginaweergaven", t.current.pageviews, t.previous.pageviews) +
       tile("Contactaanvragen", sumEvents("form_submit", true, "verzonden"), sumEvents("form_submit", false, "verzonden")) +
       tile("WhatsApp-klikken", sumEvents("whatsapp", true), sumEvents("whatsapp", false)) +
       tile("Klikken naar contact", contactClicks(true), contactClicks(false)) +
       tile("Gem. bezoekduur", data.duration.current.avgSeconds, data.duration.previous.avgSeconds, false, data.duration.current.visits ? formatDuration(data.duration.current.avgSeconds) : "–") +
-      "</div>";
-
-    html += '<section class="portal-card" aria-labelledby="h-visits"><div class="card-head"><h2 class="section-title" id="h-visits">Bezoeken per dag</h2><span class="card-sub">' + fmtShort.format(parseDay(data.range.from)) + " – " + fmtShort.format(parseDay(data.range.to)) + "</span></div>" +
-      '<div class="chart-wrap" id="visits-chart"></div>' +
-      '<details class="table-view"><summary>Toon als tabel</summary><div class="table-wrap"><table class="data"><thead><tr><th scope="col">Dag</th><th scope="col" class="right">Bezoeken</th><th scope="col" class="right">Paginaweergaven</th></tr></thead><tbody>' +
-      data.daily.slice().reverse().map((d) => "<tr><td>" + fmtDay.format(parseDay(d.day)) + '</td><td class="right num">' + nf.format(d.visits) + '</td><td class="right num">' + nf.format(d.pageviews) + "</td></tr>").join("") +
-      "</tbody></table></div></details></section>";
+      "</div>" + chartSection();
 
     // Packages: fixed order, all five always shown
     const pkgRows = [1, 2, 3, 4, 5].map((n) => {
       const label = "Pakket " + n;
       return { label, value: sumEvents("package_cta", true, label), note: sumEvents("package_details", true, label) ? sumEvents("package_details", true, label) + "× alle features bekeken" : "" };
     });
-    const contactPlaces = {};
-    data.events.filter((e) => e.current && (e.name === "contact_link" || e.name === "start_project")).forEach((e) => { contactPlaces[e.label || "Onbekend"] = (contactPlaces[e.label || "Onbekend"] || 0) + e.count; });
-    const clickTotals = {};
-    data.events.filter((e) => e.current && e.name !== "form_submit").forEach((e) => { clickTotals[e.name] = (clickTotals[e.name] || 0) + e.count; });
+    const contactPlaces = groupByLabel(["contact_link", "start_project"]);
+    const clickTotals = clickTotalsExcept(["form_submit"]);
     const submitFailed = sumEvents("form_submit", true, "mislukt");
 
     html += '<div class="an-grid">';
     html += '<section class="portal-card" aria-labelledby="h-pkg"><div class="card-head"><h2 class="section-title" id="h-pkg">Interesse per pakket</h2><span class="card-sub">klikken op “Neem contact op”</span></div>' + barRows(pkgRows, { emptyNote: "Nog geen klikken op pakketten in deze periode." }) + "</section>";
     html += '<section class="portal-card" aria-labelledby="h-clicks"><div class="card-head"><h2 class="section-title" id="h-clicks">Alle klikken</h2></div>' +
-      barRows(Object.keys(clickTotals).sort((a, b) => clickTotals[b] - clickTotals[a]).map((k) => ({ label: EVENT_LABELS[k] || k, value: clickTotals[k] })), { emptyNote: "Nog geen klikken in deze periode." }) +
-      (Object.keys(contactPlaces).length ? '<div class="sub-list"><h3>Waar wordt op contact geklikt</h3>' + barRows(Object.keys(contactPlaces).sort((a, b) => contactPlaces[b] - contactPlaces[a]).map((k) => ({ label: k, value: contactPlaces[k] }))) + "</div>" : "") +
+      barRows(sortedRows(clickTotals, EVENT_LABELS), { emptyNote: "Nog geen klikken in deze periode." }) +
+      (Object.keys(contactPlaces).length ? '<div class="sub-list"><h3>Waar wordt op contact geklikt</h3>' + barRows(sortedRows(contactPlaces)) + "</div>" : "") +
       (submitFailed ? '<p class="muted" style="margin:14px 0 0;">Let op: ' + nf.format(submitFailed) + "× mislukte verzending van het contactformulier.</p>" : "") +
       "</section>";
-    html += '<section class="portal-card" aria-labelledby="h-pages"><div class="card-head"><h2 class="section-title" id="h-pages">Populaire pagina’s</h2><span class="card-sub">paginaweergaven</span></div>' +
-      barRows(data.pages.map((p) => ({ label: PAGE_NAMES[p.path] || p.path, value: p.pageviews, note: p.avgSeconds ? "gem. " + formatDuration(p.avgSeconds) + " op de pagina" : "" })), { emptyNote: "Nog geen paginaweergaven." }) + "</section>";
+    html += pagesSection(BRANCH_PAGE_NAMES) + durationSection() + sourcesSection() + "</div>";
+    document.getElementById("content").innerHTML = html;
+  }
 
-    const dur = data.duration;
-    html += '<section class="portal-card" aria-labelledby="h-dur"><div class="card-head"><h2 class="section-title" id="h-dur">Hoe lang blijven bezoekers</h2><span class="card-sub">actieve tijd per bezoek</span></div>' +
-      (dur.current.visits
-        ? '<p class="muted" style="margin:-4px 0 14px;">Gemiddeld <strong class="ink">' + formatDuration(dur.current.avgSeconds) + '</strong> · de helft van de bezoeken duurt korter dan <strong class="ink">' + formatDuration(dur.current.medianSeconds) + "</strong></p>" +
-          barRows(dur.buckets.map((b) => ({ label: b.label, value: b.visits, sub: Math.round(b.visits / dur.current.visits * 100) + "%" })))
-        : '<p class="muted" style="margin:0;">Nog geen bezoekduur gemeten in deze periode.</p>') +
-      "</section>";
-    const totalVisits = t.current.visits || 1;
-    const pct = (n) => Math.round((n || 0) / totalVisits * 100) + "%";
-    html += '<section class="portal-card" aria-labelledby="h-src"><div class="card-head"><h2 class="section-title" id="h-src">Herkomst</h2><span class="card-sub">binnengekomen via</span></div>' +
-      (data.referrers.length ? barRows(data.referrers.map((r) => ({ label: r.source, value: r.visits }))) : '<p class="muted" style="margin:0;">Nog geen bezoekers via andere websites. Direct bezoek (typen of bladwijzer) telt hier niet mee.</p>') +
-      '<div class="sub-list"><h3>Apparaat</h3>' + barRows([["mobile", "Mobiel"], ["tablet", "Tablet"], ["desktop", "Desktop"]].map((d) => ({ label: d[1], value: data.devices[d[0]] || 0, sub: pct(data.devices[d[0]]) }))) + "</div>" +
-      '<div class="sub-list"><h3>Taal</h3>' + barRows([["nl", "Nederlands"], ["en", "Engels"]].map((l) => ({ label: l[1], value: data.languages[l[0]] || 0, sub: pct(data.languages[l[0]]) }))) + "</div>" +
-      "</section>";
-    html += "</div>";
+  // Client websites: generic clicks from site-analytics.js
+  function renderClientSite() {
+    const t = data.totals;
+    const callMail = (c) => sumEvents("phone", c) + sumEvents("email", c);
+    let html = siteHead() + '<div class="tiles">' +
+      tile("Bezoeken", t.current.visits, t.previous.visits, true) +
+      tile("Paginaweergaven", t.current.pageviews, t.previous.pageviews) +
+      tile("Formulieren verstuurd", sumEvents("form_submit", true), sumEvents("form_submit", false)) +
+      tile("WhatsApp-klikken", sumEvents("whatsapp", true), sumEvents("whatsapp", false)) +
+      tile("Bel- & mailklikken", callMail(true), callMail(false)) +
+      tile("Gem. bezoekduur", data.duration.current.avgSeconds, data.duration.previous.avgSeconds, false, data.duration.current.visits ? formatDuration(data.duration.current.avgSeconds) : "–") +
+      "</div>" + chartSection();
 
-    content.innerHTML = html;
-    renderColumns();
+    const clickTotals = clickTotalsExcept([]);
+    const contactPlaces = groupByLabel(["whatsapp", "phone", "email", "contact_link", "booking"]);
+    const destinations = groupByLabel(["social", "outbound"]);
+    const forms = groupByLabel(["form_submit"]);
+
+    html += '<div class="an-grid">';
+    html += '<section class="portal-card" aria-labelledby="h-clicks"><div class="card-head"><h2 class="section-title" id="h-clicks">Alle klikken</h2></div>' +
+      barRows(sortedRows(clickTotals, EVENT_LABELS), { emptyNote: "Nog geen klikken in deze periode." }) +
+      (Object.keys(contactPlaces).length ? '<div class="sub-list"><h3>Waar wordt op contact geklikt</h3>' + barRows(sortedRows(contactPlaces)) + "</div>" : "") +
+      (Object.keys(forms).length > 1 ? '<div class="sub-list"><h3>Welk formulier</h3>' + barRows(sortedRows(forms)) + "</div>" : "") +
+      "</section>";
+    html += '<section class="portal-card" aria-labelledby="h-out"><div class="card-head"><h2 class="section-title" id="h-out">Doorgeklikt naar</h2><span class="card-sub">socials en andere sites</span></div>' +
+      (Object.keys(destinations).length ? barRows(sortedRows(destinations)) : '<p class="muted" style="margin:0;">Nog geen klikken naar socials of andere websites in deze periode.</p>') +
+      "</section>";
+    html += pagesSection({}) + durationSection() + sourcesSection() + "</div>";
+    document.getElementById("content").innerHTML = html;
   }
 
   let requestId = 0;
   async function load() {
     document.querySelectorAll(".seg [data-days]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.days) === days)));
     const id = ++requestId;
-    document.getElementById("content").setAttribute("aria-busy", "true");
-    const result = await fetchJson("/api/portal/analytics?days=" + days);
-    if (id !== requestId) return;
-    data = result;
-    render();
-    document.getElementById("content").setAttribute("aria-busy", "false");
+    const content = document.getElementById("content");
+    content.setAttribute("aria-busy", "true");
+    try {
+      const result = site
+        ? await fetchJson("/api/portal/analytics?days=" + days + "&site=" + encodeURIComponent(site))
+        : await fetchJson("/api/portal/analytics/sites?days=" + days);
+      if (id !== requestId) return;
+      data = result;
+      if (site) render(); else renderOverview();
+    } catch (err) {
+      if (id !== requestId) return;
+      if (!data) content.innerHTML = '<div class="portal-card empty-state"><h2>Kon analytics niet laden</h2><p class="muted" style="margin:0;">' + escapeHtmlClient(err.message) + "</p></div>";
+    }
+    content.setAttribute("aria-busy", "false");
   }
 
   document.querySelectorAll(".seg [data-days]").forEach((b) => b.addEventListener("click", () => {
@@ -295,11 +490,11 @@ ${PORTAL_SCRIPT}
     load();
   }));
   let resizeTimer;
-  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (data) renderColumns(); }, 120); });
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (data && site) renderColumns(); }, 120); });
   // Refresh the live counter and numbers every minute while the tab is open
   setInterval(() => { if (!document.hidden) load(); }, 60 * 1000);
 
-  load();
+  goTo(site, false);
 </script>
 </body>
 </html>`;

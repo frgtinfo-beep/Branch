@@ -1,3 +1,4 @@
+const { VAT_RATE_PERCENT } = require("../config/company");
 const { onboardingPath } = require("../utils/onboardingTokens");
 
 // Minimal self-contained HTML — no template engine in this project, and the
@@ -42,9 +43,13 @@ const BRAND_HEAD = `
   a { color: var(--branch-blue); }
 </style>`;
 
-function onboardingPage({ client, cancelled }) {
+function onboardingPage({ client, token, cancelled }) {
   const name = escapeHtml(client.name);
-  const fee = escapeHtml(client.fee_amount.toFixed(2));
+  const fixed = client.billing_type === "fixed_monthly";
+  const net = Number(fixed ? client.monthly_amount : client.fee_amount);
+  const fee = escapeHtml(net.toFixed(2));
+  const vat = VAT_RATE_PERCENT > 0 ? ` excluding ${VAT_RATE_PERCENT}% btw` : "";
+  const gross = (Math.round(net * 100) + Math.round((Math.round(net * 100) * VAT_RATE_PERCENT) / 100)) / 100;
   const currency = escapeHtml(client.currency);
 
   return `<!doctype html>
@@ -56,7 +61,7 @@ function onboardingPage({ client, cancelled }) {
 ${BRAND_HEAD}
 <style>
   .notice { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 20px 0 28px; border-radius: 8px; font-size: 14px; color: #78350f; }
-  .btn { display: inline-block; margin-top: 8px; background: var(--branch-blue-dark); color: #fff; text-decoration: none; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.95rem; padding: 16px 32px; box-shadow: 6px 6px 0 0 var(--ink); transition: all 0.2s ease; }
+  .btn { border: 0; font-family: inherit; cursor: pointer; display: inline-block; margin-top: 8px; background: var(--branch-blue-dark); color: #fff; text-decoration: none; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.95rem; padding: 16px 32px; box-shadow: 6px 6px 0 0 var(--ink); transition: all 0.2s ease; }
   .btn:hover { background: #fff; color: var(--branch-blue-dark); transform: translateY(-2px); box-shadow: 6px 6px 0 0 var(--branch-green); }
 </style>
 </head>
@@ -67,7 +72,9 @@ ${BRAND_HEAD}
       <h1>Set up Direct Debit — ${name}</h1>
       ${cancelled ? '<div class="notice">Authorization was cancelled or did not complete. You can try again below.</div>' : ""}
       <p>
-        Branch charges ${name} a flat fee of ${currency} ${fee} per transaction,
+        Branch charges ${name} ${fixed
+          ? `a fixed amount of ${currency} ${fee} per month${vat} (${currency} ${escapeHtml(gross.toFixed(2))} in total)`
+          : `a flat fee of ${currency} ${fee} per transaction${vat}`},
         billed monthly via SEPA Direct Debit through Mollie.
       </p>
       <p>
@@ -76,14 +83,16 @@ ${BRAND_HEAD}
         future monthly collections. Your payments are protected by the SEPA Direct Debit
         Guarantee, and you can cancel the mandate at any time directly with your bank.
       </p>
-      <a class="btn" href="${escapeHtml(onboardingPath(client, "/start"))}">Authorize with Mollie</a>
+      <form method="post" action="${escapeHtml(onboardingPath(client, token, "/start"))}">
+        <button class="btn" type="submit">Authorize with Mollie</button>
+      </form>
     </div>
   </main>
 </body>
 </html>`;
 }
 
-function onboardingResultPage({ client, success, heading, message }) {
+function onboardingResultPage({ client, token, success, heading, message, retry = true }) {
   const name = escapeHtml(client.name);
   return `<!doctype html>
 <html lang="en">
@@ -104,7 +113,7 @@ ${BRAND_HEAD}
     <div class="card">
       <h1>${escapeHtml(heading)}</h1>
       <p>${escapeHtml(message)}</p>
-      ${!success ? `<p><a href="${escapeHtml(onboardingPath(client))}">Try again</a></p>` : ""}
+      ${!success && retry ? `<p><a href="${escapeHtml(onboardingPath(client, token))}">Try again</a></p>` : ""}
     </div>
   </main>
 </body>
