@@ -28,6 +28,7 @@ const portalReportsRouter = require("./routes/portal/reports");
 const portalCalendarRouter = require("./routes/portal/calendar");
 const portalCalendarFeedRouter = require("./routes/portal/calendarFeed");
 const analyticsRouter = require("./routes/analytics");
+const clientFormsRouter = require("./routes/clientForms");
 const registrationsRouter = require("./routes/registrations");
 
 const app = express();
@@ -90,6 +91,7 @@ app.use(express.static(path.join(__dirname, "..", "frontend"), { dotfiles: "deny
 const formLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 10, message: "Too many submissions. Please try again later." });
 app.use("/api/contact", formLimit);
 app.use("/api/free-site", formLimit);
+app.use("/api/forms", formLimit);
 
 app.use("/api/transactions", transactionsRouter);
 app.use("/onboarding", onboardingRouter);
@@ -105,6 +107,7 @@ app.use(portalReportsRouter);
 app.use(portalCalendarRouter);
 app.use(portalCalendarFeedRouter);
 app.use(analyticsRouter);
+app.use(clientFormsRouter);
 app.use(registrationsRouter);
 
 // --- API Endpoints ---
