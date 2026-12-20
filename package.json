@@ -4,6 +4,7 @@
   },
   "scripts": {
     "start": "node backend/server.js",
+    "test": "node --test backend/jobs/billingCatchUp.test.js",
     "dev": "nodemon backend/server.js",
     "seed-client": "node backend/scripts/seed-client.js",
     "seed-team-member": "node backend/scripts/seed-team-member.js",

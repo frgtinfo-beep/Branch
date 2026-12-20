@@ -81,9 +81,14 @@ instead of creating a duplicate row.
 
 ### Testing the monthly billing job
 
-The job runs daily via an in-process cron (`backend/jobs/scheduler.js`) and
-only actually sends a notice or collects on the right calendar days. To test
-without waiting for those dates:
+The live server checks at startup and every 15 minutes (from 08:00) whether
+invoices, collections or retries are due (`backend/jobs/billingCatchUp.js`).
+Finished steps are recorded in the `settings` collection, so a step missed
+while the server was down or asleep runs as soon as it's back, and Branch gets
+an email that it ran late. The scheduler only starts on Render, or with
+`BILLING_SCHEDULER=on`; never on a laptop. Tests: `npm test`.
+
+To test sending and collecting without waiting for those dates:
 
 ```
 npm run run-billing -- --date 2026-08-25   # 7 days before Sept 1 -> sends invoices

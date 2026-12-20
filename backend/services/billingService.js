@@ -78,6 +78,7 @@ async function emailInvoice({ client, run, collectionDate }) {
 // done; collection just waits until their mandate is live.
 async function sendInvoices({ collectionDate, now = new Date() }) {
   const billingRunsCol = await billingRuns();
+  let failed = 0;
 
   for (const client of await activeClients()) {
     try {
@@ -125,9 +126,11 @@ async function sendInvoices({ collectionDate, now = new Date() }) {
         total_cents: invoice.total_cents,
       });
     } catch (error) {
+      failed += 1;
       await flagForManualFollowUp({ stage: "invoice", client_id: client.client_id, error: error.message });
     }
   }
+  return { failed };
 }
 
 // Charges every invoice that's due and not yet collected — one Mollie
@@ -136,6 +139,7 @@ async function sendInvoices({ collectionDate, now = new Date() }) {
 // a missing mandate are picked up here too.
 async function runCollections({ collectionDate }) {
   const billingRunsCol = await billingRuns();
+  let failed = 0;
 
   for (const client of await activeClients()) {
     const due = await billingRunsCol
@@ -178,6 +182,7 @@ async function runCollections({ collectionDate }) {
         continue;
       }
     } catch (error) {
+      failed += 1;
       await flagForManualFollowUp({ stage: "collection", reason: "mollie_error", client_id: client.client_id, error: error.message });
       continue;
     }
@@ -186,8 +191,9 @@ async function runCollections({ collectionDate }) {
       try {
         await collectRun({ client, run });
       } catch (error) {
+        failed += 1;
         // The invoice's transactions stay unbilled and the run is retried
-        // on the next collection day — nothing is lost or double-charged.
+        // the next day (see billingCatchUp) — nothing is lost or double-charged.
         await billingRunsCol
           .updateOne({ _id: run._id }, { $set: { status: "collection_error", updated_at: new Date() } })
           .catch(() => {});
@@ -201,6 +207,7 @@ async function runCollections({ collectionDate }) {
       }
     }
   }
+  return { failed };
 }
 
 // Runs from before attempts were counted have exactly one payment if any.
