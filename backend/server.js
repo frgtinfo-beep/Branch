@@ -64,7 +64,11 @@ app.use("/api/collect", publicCors);
 app.use("/api/transactions", publicCors);
 
 // Global Middleware
-app.use(express.json({ limit: "100kb" }));
+// Client website forms may carry one CV attachment (base64), so that route gets a
+// bigger limit; everything else stays at 100kb.
+const jsonSmall = express.json({ limit: "100kb" });
+const jsonForms = express.json({ limit: "6mb" });
+app.use((req, res, next) => (req.path.startsWith("/api/forms/") ? jsonForms : jsonSmall)(req, res, next));
 // Flat form fields only: nested objects from form posts aren't needed anywhere.
 app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 app.use(sanitizeBody);
