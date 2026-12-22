@@ -33,6 +33,7 @@ const SITES = {
       verwijzer: {
         subject: "Aanmelding via verwijzer",
         fields: {
+          soort: { label: "Soort contact", max: 60 },
           naam: { label: "Naam en functie", required: true, max: 100 },
           organisatie: { label: "Organisatie", max: 100 },
           telefoon: { label: "Telefoonnummer", required: true, max: 30, phone: true },
