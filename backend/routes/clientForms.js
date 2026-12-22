@@ -16,7 +16,7 @@ const SITES = {
   okure: {
     name: "Okuré Zorggroep & Solutions",
     origins: ["https://okure.nl", "https://www.okure.nl"],
-    to: () => process.env.OKURE_FORM_TO || "infookure@gmail.com",
+    to: () => process.env.OKURE_FORM_TO || "info@okure.nl",
     forms: {
       zorgaanvraag: {
         subject: "Zorgaanvraag via de website",
