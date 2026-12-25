@@ -83,6 +83,14 @@ app.use(
     },
   }),
 );
+// Old page addresses from before the 2027 redesign: send visitors and search engines to the new pages.
+const MOVED_PAGES = { "/about.html": "/over-ons.html", "/projects.html": "/werk.html", "/contact.html": "/afspraak.html" };
+app.use((request, response, next) => {
+  const target = MOVED_PAGES[request.path];
+  if (target && (request.method === "GET" || request.method === "HEAD")) return response.redirect(301, target);
+  next();
+});
+
 app.use(express.static(path.join(__dirname, "..", "frontend"), { dotfiles: "deny" }));
 
 // Public forms send email, so cap how often one address can submit them —
@@ -284,6 +292,13 @@ app.post("/api/contact", async (request, response) => {
 
 // Unknown API routes get JSON, not Express's default HTML page.
 app.use("/api", (request, response) => response.status(404).json({ error: "Not found" }));
+
+// Any other unknown address gets the site's own 404 page (English under /en/) with a real 404 status.
+app.use((request, response, next) => {
+  if (request.method !== "GET" && request.method !== "HEAD") return next();
+  const page = request.path.startsWith("/en/") ? ["en", "404.html"] : ["404.html"];
+  response.status(404).sendFile(path.join(__dirname, "..", "frontend", ...page));
+});
 
 // Must be last: catches every error so no stack trace reaches the browser.
 app.use(errorHandler);
