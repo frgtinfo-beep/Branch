@@ -145,7 +145,7 @@ ${PORTAL_SCRIPT}
     form_submit: "Formulier verstuurd", language: "Taal gewisseld", legal_link: "Juridische pagina's", portal_link: "Portal-login",
     booking: "Afspraak / boeken", social: "Social media", outbound: "Externe links", download: "Downloads",
   };
-  const BRANCH_PAGE_NAMES = { "/index.html": "Home", "/about.html": "Over ons", "/contact.html": "Contact", "/projects.html": "Projecten", "/privacy.html": "Privacybeleid", "/terms.html": "Algemene voorwaarden", "/refund.html": "Restitutiebeleid", "/cookies.html": "Cookiebeleid" };
+  const BRANCH_PAGE_NAMES = { "/index.html": "Home", "/werk.html": "Werk", "/diensten.html": "Diensten", "/prijzen.html": "Prijzen", "/gratis-website.html": "Gratis website", "/over-ons.html": "Over ons", "/vragen.html": "Vragen", "/afspraak.html": "Afspraak", "/en/index.html": "Home (EN)", "/en/work.html": "Work (EN)", "/en/services.html": "Services (EN)", "/en/pricing.html": "Pricing (EN)", "/en/free-website.html": "Free website (EN)", "/en/about.html": "About (EN)", "/en/faq.html": "FAQ (EN)", "/en/appointment.html": "Appointment (EN)", "/about.html": "Over ons (oud)", "/contact.html": "Contact (oud)", "/projects.html": "Projecten (oud)", "/privacy.html": "Privacybeleid", "/terms.html": "Algemene voorwaarden", "/refund.html": "Restitutiebeleid", "/cookies.html": "Cookiebeleid" };
   const LANG_NAMES = { nl: "Nederlands", en: "Engels", de: "Duits", fr: "Frans", es: "Spaans", pt: "Portugees", tr: "Turks", ar: "Arabisch", pl: "Pools" };
   const nf = new Intl.NumberFormat("nl-NL");
   const fmtDay = new Intl.DateTimeFormat("nl-NL", { weekday: "short", day: "numeric", month: "short" });

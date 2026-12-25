@@ -1,57 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.branch.nu/</loc>
-    <lastmod>2026-10-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://www.branch.nu/gratis-website.html</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.branch.nu/about.html</loc>
-    <lastmod>2026-10-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.branch.nu/projects.html</loc>
-    <lastmod>2026-10-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.branch.nu/contact.html</loc>
-    <lastmod>2026-10-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.branch.nu/privacy.html</loc>
-    <lastmod>2026-10-07</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://www.branch.nu/terms.html</loc>
-    <lastmod>2026-10-07</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://www.branch.nu/refund.html</loc>
-    <lastmod>2026-10-07</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://www.branch.nu/cookies.html</loc>
-    <lastmod>2026-10-07</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url><loc>https://www.branch.nu/</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/"/></url>
+<url><loc>https://www.branch.nu/en/</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/"/></url>
+<url><loc>https://www.branch.nu/werk.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/werk.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/work.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/werk.html"/></url>
+<url><loc>https://www.branch.nu/en/work.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/werk.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/work.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/werk.html"/></url>
+<url><loc>https://www.branch.nu/diensten.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/diensten.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/services.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/diensten.html"/></url>
+<url><loc>https://www.branch.nu/en/services.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/diensten.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/services.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/diensten.html"/></url>
+<url><loc>https://www.branch.nu/prijzen.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/prijzen.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/pricing.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/prijzen.html"/></url>
+<url><loc>https://www.branch.nu/en/pricing.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/prijzen.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/pricing.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/prijzen.html"/></url>
+<url><loc>https://www.branch.nu/gratis-website.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/gratis-website.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/free-website.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/gratis-website.html"/></url>
+<url><loc>https://www.branch.nu/en/free-website.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/gratis-website.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/free-website.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/gratis-website.html"/></url>
+<url><loc>https://www.branch.nu/over-ons.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/over-ons.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/about.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/over-ons.html"/></url>
+<url><loc>https://www.branch.nu/en/about.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/over-ons.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/about.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/over-ons.html"/></url>
+<url><loc>https://www.branch.nu/vragen.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/vragen.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/faq.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/vragen.html"/></url>
+<url><loc>https://www.branch.nu/en/faq.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/vragen.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/faq.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/vragen.html"/></url>
+<url><loc>https://www.branch.nu/afspraak.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/afspraak.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/appointment.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/afspraak.html"/></url>
+<url><loc>https://www.branch.nu/en/appointment.html</loc><lastmod>2026-12-25</lastmod><xhtml:link rel="alternate" hreflang="nl" href="https://www.branch.nu/afspraak.html"/><xhtml:link rel="alternate" hreflang="en" href="https://www.branch.nu/en/appointment.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.branch.nu/afspraak.html"/></url>
+<url><loc>https://www.branch.nu/projecten-okure.html</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://www.branch.nu/privacy.html</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://www.branch.nu/terms.html</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://www.branch.nu/refund.html</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://www.branch.nu/cookies.html</loc><lastmod>2026-12-25</lastmod></url>
 </urlset>
