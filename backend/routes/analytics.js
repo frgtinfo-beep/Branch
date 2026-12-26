@@ -57,6 +57,24 @@ function normalizePath(path, site) {
 // browser. Job applications are forms too, but not leads.
 const LEAD_EVENTS = ["phone", "whatsapp", "email", "form_sent"];
 const NOT_A_LEAD_FORMS = new Set(["sollicitatie"]);
+// Sites without server-confirmed forms fall back to the browser's
+// "form_submit" (branch.nu sends label "verzonden" only after a real send).
+const LEAD_EVENT_NAMES = [...LEAD_EVENTS, "form_submit"];
+
+// What one lead row counts as: "form", "phone", "whatsapp", "email",
+// "application" (job form, not a lead) or null (ignore).
+function leadKind(siteConfig, name, label) {
+  if (name === "form_sent") {
+    if (!siteConfig.serverForms) return null;
+    return NOT_A_LEAD_FORMS.has(label) ? "application" : "form";
+  }
+  if (name === "form_submit") {
+    if (siteConfig.serverForms) return null;
+    if (siteConfig.id === "branch") return label === "verzonden" ? "form" : null;
+    return "form";
+  }
+  return LEAD_EVENTS.includes(name) ? name : null;
+}
 
 // --- daily salt (kept in the db so restarts on the same day don't double-count)
 // Cached as a promise so requests arriving together on a new day share one
@@ -220,7 +238,7 @@ router.get("/api/portal/analytics/sites", requirePortalApi, requireRole("admin",
   const current = all.slice(days);
 
   const col = await analytics();
-  const [visits, live] = await Promise.all([
+  const [visits, live, leadRows] = await Promise.all([
     col.aggregate([
       { $match: { day: { $gte: all[0], $lte: today }, host: { $nin: LOCAL_HOSTS }, type: "pageview" } },
       { $group: { _id: { site: "$site", day: "$day", v: "$v" }, pageviews: { $sum: 1 } } },
@@ -231,7 +249,25 @@ router.get("/api/portal/analytics/sites", requirePortalApi, requireRole("admin",
       { $group: { _id: { site: "$site", v: "$v" } } },
       { $group: { _id: "$_id.site", n: { $sum: 1 } } },
     ]).toArray(),
+    col.aggregate([
+      { $match: { day: { $gte: all[0], $lte: today }, host: { $nin: LOCAL_HOSTS }, type: "event", name: { $in: LEAD_EVENT_NAMES } } },
+      { $group: { _id: { site: "$site", day: "$day", v: "$v", name: "$name", label: "$label" } } },
+    ]).toArray(),
   ]);
+
+  // Leads = visits (visitor-days) with at least one lead action
+  const leadVisits = {};
+  leadRows.forEach(({ _id }) => {
+    const cfg = SITES.find((x) => x.id === _id.site);
+    const kind = cfg && leadKind(cfg, _id.name, _id.label);
+    if (!kind || kind === "application") return;
+    leadVisits[_id.site + "|" + _id.day + "|" + _id.v] = { site: _id.site, current: _id.day >= firstCurrent };
+  });
+  const leadsBySite = {};
+  Object.values(leadVisits).forEach(({ site, current }) => {
+    const e = leadsBySite[site] || (leadsBySite[site] = { current: 0, previous: 0 });
+    e[current ? "current" : "previous"] += 1;
+  });
 
   const liveBySite = Object.fromEntries(live.map((l) => [l._id, l.n]));
   const sites = SITES.map((site) => {
@@ -248,6 +284,7 @@ router.get("/api/portal/analytics/sites", requirePortalApi, requireRole("admin",
       ...site,
       liveVisitors: liveBySite[site.id] || 0,
       totals,
+      leads: leadsBySite[site.id] || { current: 0, previous: 0 },
       daily: current.map((d) => byDay[d] || 0),
     };
   });
@@ -279,11 +316,11 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
     // Grouped in code afterwards, so old ".html" paths merge with clean ones
     col.aggregate([
       { $match: { ...match, type: "pageview", day: { $gte: firstCurrent, $lte: today } } },
-      { $group: { _id: "$path", pageviews: { $sum: 1 } } },
+      { $group: { _id: { path: "$path", day: "$day", v: "$v" }, pageviews: { $sum: 1 } } },
     ]).toArray(),
     // Lead actions per visit (one row per visit, action and label)
     col.aggregate([
-      { $match: { ...match, type: "event", name: { $in: LEAD_EVENTS } } },
+      { $match: { ...match, type: "event", name: { $in: LEAD_EVENT_NAMES } } },
       { $group: { _id: { day: "$day", v: "$v", name: "$name", label: "$label" }, n: { $sum: 1 } } },
     ]).toArray(),
     col.aggregate([
@@ -338,23 +375,29 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
     avgAcc[k].push(p.avgSeconds);
   });
   const avgByPath = Object.fromEntries(Object.entries(avgAcc).map(([k, list]) => [k, Math.round(list.reduce((a, b) => a + b, 0) / list.length)]));
+  // Views and visits per page; old ".html" and clean paths merge here
   const pageViews = {};
-  pageRows.forEach((p) => { const k = norm(p._id); pageViews[k] = (pageViews[k] || 0) + p.pageviews; });
-  const pages = Object.entries(pageViews).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const pageVisits = {};
+  pageRows.forEach((p) => {
+    const k = norm(p._id.path);
+    pageViews[k] = (pageViews[k] || 0) + p.pageviews;
+    (pageVisits[k] = pageVisits[k] || new Set()).add(p._id.day + "|" + p._id.v);
+  });
+  const pages = Object.entries(pageViews).sort((a, b) => b[1] - a[1]).slice(0, 15);
+
+  const daily = Object.fromEntries(current.map((d) => [d, { day: d, visits: 0, pageviews: 0, leads: 0 }]));
 
   // --- leads: like a Google Ads conversion counted "one per visit"
   const leadKey = (day, v) => day + "|" + v;
   const visitLeads = {}; // key -> { types:Set, forms:Set, applications:n }
   leadRows.forEach(({ _id }) => {
     const k = leadKey(_id.day, _id.v);
+    const kind = leadKind(site, _id.name, _id.label);
+    if (!kind) return;
     const entry = visitLeads[k] || (visitLeads[k] = { types: new Set(), forms: new Set(), applications: 0, day: _id.day });
-    if (_id.name === "form_sent") {
-      if (NOT_A_LEAD_FORMS.has(_id.label)) { entry.applications += 1; return; }
-      entry.forms.add(_id.label || "formulier");
-      entry.types.add("form");
-    } else {
-      entry.types.add(_id.name);
-    }
+    if (kind === "application") { entry.applications += 1; return; }
+    if (kind === "form") entry.forms.add(_id.name === "form_sent" ? _id.label || "formulier" : _id.label && _id.label !== "verzonden" ? _id.label : "Formulier");
+    entry.types.add(kind);
   });
   const visitInfo = {};
   visits.forEach(({ _id, landing, ref, medium, campaign }) => {
@@ -373,6 +416,7 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
     if (!e.types.size) return;
     leads[bucket] += 1;
     if (bucket !== "current") return;
+    if (daily[e.day]) daily[e.day].leads += 1;
     e.types.forEach((t) => { leads.byType[t] += 1; });
     e.forms.forEach((f) => { leads.forms[f] = (leads.forms[f] || 0) + 1; });
     const info = visitInfo[k] || { landing: "(onbekend)", source: "Onbekend", campaign: "" };
@@ -393,7 +437,6 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
     .map((k) => ({ key: k, visits: visitsMap[k], leads: leadsMap[k] || 0 }))
     .sort((a, b) => b.leads - a.leads || b.visits - a.visits);
 
-  const daily = Object.fromEntries(current.map((d) => [d, { day: d, visits: 0, pageviews: 0 }]));
   const totals = { current: { visits: 0, pageviews: 0 }, previous: { visits: 0, pageviews: 0 } };
   const devices = {};
   const languages = {};
@@ -418,7 +461,7 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
     liveVisitors: live[0] ? live[0].n : 0,
     totals,
     daily: current.map((d) => daily[d]),
-    pages: pages.map(([path, pageviews]) => ({ path, pageviews, avgSeconds: avgByPath[path] || 0 })),
+    pages: pages.map(([path, pageviews]) => ({ path, pageviews, visits: pageVisits[path].size, avgSeconds: avgByPath[path] || 0 })),
     duration,
     sources: withRate(visitsBySource, leads.bySource).slice(0, 10).map((r) => ({ source: r.key, visits: r.visits, leads: r.leads })),
     landings: withRate(visitsByLanding, leads.byLanding).slice(0, 10).map((r) => ({ path: r.key, visits: r.visits, leads: r.leads })),
