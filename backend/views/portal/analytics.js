@@ -19,8 +19,8 @@ ${PORTAL_BRAND_HEAD}
   .live { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px 4px 10px; }
   .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent); animation: live-pulse 2s ease-out infinite; }
   @keyframes live-pulse { to { box-shadow: 0 0 0 7px transparent; } }
-  .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-sunken); border-radius: 10px; }
-  .seg button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--text-light); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-sunken); border-radius: 2px; }
+  .seg button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 2px; background: transparent; color: var(--text-light); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
   .seg button:hover { color: var(--ink); }
   .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px var(--shadow); }
 
@@ -50,7 +50,7 @@ ${PORTAL_BRAND_HEAD}
   .chart-wrap.hovering .col { opacity: 0.45; }
   .chart-wrap.hovering .col.active { opacity: 1; }
   .chart-wrap .hit { fill: transparent; cursor: default; }
-  .tip { position: absolute; top: 0; pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); background: var(--ink); color: var(--background); border-radius: 8px; padding: 7px 10px; font-size: 0.78rem; line-height: 1.45; white-space: nowrap; box-shadow: 0 8px 24px -6px var(--shadow-strong); opacity: 0; transition: opacity 100ms ease; }
+  .tip { position: absolute; top: 0; pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); background: var(--ink); color: var(--background); border-radius: 2px; padding: 7px 10px; font-size: 0.78rem; line-height: 1.45; white-space: nowrap; box-shadow: 0 8px 24px -6px var(--shadow-strong); opacity: 0; transition: opacity 100ms ease; }
   .tip.show { opacity: 1; }
   .tip strong { display: block; font-weight: 700; }
   details.table-view { margin-top: 12px; }
@@ -164,7 +164,7 @@ ${PORTAL_BRAND_HEAD}
   .site-card .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .site-card .nums > div { display: flex; flex-direction: column; gap: 2px; }
 
-  pre.snippet { margin: 14px auto 0; max-width: 640px; text-align: left; white-space: pre-wrap; word-break: break-all; font-size: 0.8rem; background: var(--surface-sunken); border-radius: 8px; padding: 12px 14px; color: var(--text-dark); }
+  pre.snippet { margin: 14px auto 0; max-width: 640px; text-align: left; white-space: pre-wrap; word-break: break-all; font-size: 0.8rem; background: var(--surface-sunken); border-radius: 2px; padding: 12px 14px; color: var(--text-dark); }
   @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } .site-card { transition: none; } }
 </style>
 </head>
@@ -201,7 +201,7 @@ ${PORTAL_SCRIPT}
     form_submit: "Formulier: op verzenden gedrukt", form_sent: "Formulier aangekomen", language: "Taal gewisseld", legal_link: "Juridische pagina's", portal_link: "Portal-login",
     booking: "Afspraak / boeken", social: "Social media", outbound: "Externe links", download: "Downloads",
   };
-  const BRANCH_PAGE_NAMES = { "/website-laten-maken.html": "Website laten maken", "/google-ads-uitbesteden.html": "Google Ads uitbesteden", "/website-laten-maken-lelystad-almere.html": "Website Lelystad en Almere", "/en/website-design.html": "EN Website design", "/en/google-ads-management.html": "EN Google Ads management", "/en/website-design-lelystad-almere.html": "EN Website Lelystad and Almere", "/index.html": "Home", "/werk.html": "Werk", "/diensten.html": "Diensten", "/prijzen.html": "Prijzen", "/gratis-website.html": "Gratis website", "/over-ons.html": "Over ons", "/vragen.html": "Vragen", "/afspraak.html": "Afspraak", "/en/index.html": "Home (EN)", "/en/work.html": "Work (EN)", "/en/services.html": "Services (EN)", "/en/pricing.html": "Pricing (EN)", "/en/free-website.html": "Free website (EN)", "/en/about.html": "About (EN)", "/en/faq.html": "FAQ (EN)", "/en/appointment.html": "Appointment (EN)", "/about.html": "Over ons (oud)", "/contact.html": "Contact (oud)", "/projects.html": "Projecten (oud)", "/privacy.html": "Privacybeleid", "/terms.html": "Algemene voorwaarden", "/refund.html": "Restitutiebeleid", "/cookies.html": "Cookiebeleid" };
+  const BRANCH_PAGE_NAMES = { "/website-laten-maken.html": "Website laten maken", "/google-ads-uitbesteden.html": "Google Ads uitbesteden", "/en/website-design.html": "EN Website design", "/en/google-ads-management.html": "EN Google Ads management", "/index.html": "Home", "/werk.html": "Werk", "/diensten.html": "Diensten", "/prijzen.html": "Prijzen", "/gratis-website.html": "Gratis website", "/over-ons.html": "Over ons", "/vragen.html": "Vragen", "/afspraak.html": "Afspraak", "/en/index.html": "Home (EN)", "/en/work.html": "Work (EN)", "/en/services.html": "Services (EN)", "/en/pricing.html": "Pricing (EN)", "/en/free-website.html": "Free website (EN)", "/en/about.html": "About (EN)", "/en/faq.html": "FAQ (EN)", "/en/appointment.html": "Appointment (EN)", "/about.html": "Over ons (oud)", "/contact.html": "Contact (oud)", "/projects.html": "Projecten (oud)", "/privacy.html": "Privacybeleid", "/terms.html": "Algemene voorwaarden", "/refund.html": "Restitutiebeleid", "/cookies.html": "Cookiebeleid" };
   const LANG_NAMES = { nl: "Nederlands", en: "Engels", de: "Duits", fr: "Frans", es: "Spaans", pt: "Portugees", tr: "Turks", ar: "Arabisch", pl: "Pools" };
   const nf = new Intl.NumberFormat("nl-NL");
   const fmtDay = new Intl.DateTimeFormat("nl-NL", { weekday: "short", day: "numeric", month: "short" });

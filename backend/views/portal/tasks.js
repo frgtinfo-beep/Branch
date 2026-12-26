@@ -11,13 +11,13 @@ ${PORTAL_BRAND_HEAD}
 <style>
   .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
   @media (max-width: 860px) { .board { grid-template-columns: 1fr; } }
-  .column { background: var(--surface-sunken); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; min-width: 0; }
+  .column { background: var(--surface-sunken); border-radius: 2px; padding: 10px; display: flex; flex-direction: column; min-width: 0; }
   .column-head { display: flex; align-items: center; justify-content: space-between; margin: 2px 4px 12px; }
   .column-head h2 { font-size: 0.9rem; font-weight: 700; color: var(--ink); margin: 0; }
   .column-count { font-size: 0.8rem; font-weight: 700; color: var(--text-light); background: var(--surface); border-radius: 999px; padding: 1px 9px; }
   /* Each column scrolls on its own so the board fits the screen instead of growing the page */
   .task-list { display: flex; flex-direction: column; gap: 6px; min-height: 60px; max-height: max(320px, calc(100dvh - 300px)); overflow-y: auto; overscroll-behavior: contain; padding: 2px; margin: -2px; scrollbar-width: thin; }
-  .task-card { display: flex; align-items: flex-start; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 10px 10px 12px; box-shadow: 0 1px 2px var(--shadow); transition: border-color 150ms ease, box-shadow 150ms ease; }
+  .task-card { display: flex; align-items: flex-start; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 10px 10px 10px 12px; box-shadow: 0 1px 2px var(--shadow); transition: border-color 150ms ease, box-shadow 150ms ease; }
   .task-card:hover { border-color: var(--border-strong); box-shadow: 0 4px 14px -6px var(--shadow-strong); }
   .task-card.overdue { border-color: var(--danger-border); }
   .task-open { display: block; flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
@@ -25,14 +25,14 @@ ${PORTAL_BRAND_HEAD}
   .task-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 0.75rem; color: var(--text-light); align-items: center; }
   .task-meta .due-overdue { color: var(--danger); font-weight: 700; }
   .task-card .status-select { flex: none; height: 28px; min-height: 28px; padding: 0 4px 0 6px; font-size: 0.75rem; width: auto; }
-  .show-more { margin-top: 6px; width: 100%; background: none; border: 1px dashed var(--border-strong); border-radius: 8px; padding: 7px; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--text-light); cursor: pointer; }
+  .show-more { margin-top: 6px; width: 100%; background: none; border: 1px dashed var(--border-strong); border-radius: 2px; padding: 7px; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--text-light); cursor: pointer; }
   .show-more:hover { color: var(--ink); background: var(--surface); }
   .toolbar .search-field { flex: 1 1 220px; }
   .toolbar .search-field input { width: 100%; min-width: 0; }
   .board-tabs { display: none; }
   @media (max-width: 860px) {
-    .board-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--surface-sunken); border-radius: 10px; }
-    .board-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--text-light); cursor: pointer; }
+    .board-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--surface-sunken); border-radius: 2px; }
+    .board-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 0; border-radius: 2px; background: transparent; font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--text-light); cursor: pointer; }
     .board-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px var(--shadow); }
     .board-tabs .column-count { background: var(--chip); }
     .board .column:not(.is-active) { display: none; }
@@ -40,12 +40,12 @@ ${PORTAL_BRAND_HEAD}
     .task-list { max-height: none; overflow: visible; }
   }
   .column .empty { background: transparent; padding: 16px 10px; }
-  .assignee-list { display: flex; flex-direction: column; gap: 0; max-height: 190px; overflow-y: auto; border: 1px solid var(--border-strong); border-radius: 8px; padding: 4px 6px; }
-  .assignee-list label { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 0.9rem; color: var(--ink); padding: 6px 4px; margin: 0; border-radius: 6px; cursor: pointer; }
+  .assignee-list { display: flex; flex-direction: column; gap: 0; max-height: 190px; overflow-y: auto; border: 1px solid var(--border-strong); border-radius: 2px; padding: 4px 6px; }
+  .assignee-list label { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 0.9rem; color: var(--ink); padding: 6px 4px; margin: 0; border-radius: 2px; cursor: pointer; }
   .assignee-list label:hover { background: var(--surface-hover); }
   .assignee-list input { width: 16px; height: 16px; accent-color: var(--primary); flex: none; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .readonly-note { font-size: 0.8rem; color: var(--text-light); background: var(--surface-muted); border-radius: 8px; padding: 8px 10px; }
+  .readonly-note { font-size: 0.8rem; color: var(--text-light); background: var(--surface-muted); border-radius: 2px; padding: 8px 10px; }
   .time-entries { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
   .time-entries h3 { font-size: 0.9rem; margin: 0 0 8px; color: var(--ink); display: flex; justify-content: space-between; }
   .time-entry-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid var(--hairline); color: var(--text-dark); }

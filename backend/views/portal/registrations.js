@@ -31,7 +31,7 @@ ${PORTAL_BRAND_HEAD}
   .reg-edit { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border); }
   .reg-edit textarea { min-height: 64px; resize: vertical; }
   .reg-meta { font-size: 0.78rem; color: var(--text-light); margin: 0; }
-  .mail-warn { color: var(--danger-text); background: var(--danger-bg); border-radius: 6px; padding: 6px 10px; font-size: 0.8rem; margin: 0; }
+  .mail-warn { color: var(--danger-text); background: var(--danger-bg); border-radius: 2px; padding: 6px 10px; font-size: 0.8rem; margin: 0; }
 </style>
 </head>
 <body>

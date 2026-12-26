@@ -46,7 +46,8 @@ Separate pages so the home page and Branch's message stay as they are. Each foll
 |---|---|---|
 | /website-laten-maken.html | website laten maken, professionele website laten maken, website laten bouwen | /en/website-design.html |
 | /google-ads-uitbesteden.html | google ads uitbesteden, google ads specialist, google ads bureau, adverteren op google | /en/google-ads-management.html |
-| /website-laten-maken-lelystad-almere.html | website laten maken almere / lelystad / flevoland, webdesign lelystad | /en/website-design-lelystad-almere.html |
 
 Cost searches stay on /prijzen.html and free-website searches on /gratis-website.html, so two pages never compete for the same search.
 Links: footer on every page, and from the Google Ads and Websites sections on /diensten.html. Main menu unchanged.
+
+Removed on 26 Dec 2026 at the owner's request: the Lelystad and Almere page. Almere and Flevoland stay mentioned in the home hero.
