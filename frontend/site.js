@@ -22,8 +22,8 @@ all('form.cf').forEach(f=>{const st=f.querySelector('.st'),bt=f.querySelector('b
   const body=api==='free-site'?Object.fromEntries(['contactName','companyName','sector','kvk','clientsPerMonth','phone','email','website'].map(k=>[k,g(k)])):{name:g('name'),email:g('email'),company:g('company'),projectType:'Afspraak: '+g('projectType'),message:g('message')+(g('phone')?'\n\nTelefoon: '+g('phone'):'')};
   bt.disabled=true;say(T.send,'i');const slow=setTimeout(()=>say(T.slow,'i'),4000);
   try{let r;for(let n=0;;n++){r=await fetch('/api/'+api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(![502,503,504].includes(r.status)||n===2)break;await new Promise(x=>setTimeout(x,4000))}
-   if(r.ok){f.reset();all('.bad',f).forEach(x=>x.classList.remove('bad'));say(api==='free-site'?T.okfs:T.ok,'s');window.branchTrack&&window.branchTrack(api==='free-site'?'free_site_submit':'appointment_submit',api==='free-site'?body.sector:g('projectType'))}
-   else{say(T.err+CALL+'.','e');window.branchTrack&&window.branchTrack(api==='free-site'?'free_site_submit':'appointment_submit','mislukt')}}
+   if(r.ok){f.reset();all('.bad',f).forEach(x=>x.classList.remove('bad'));say(api==='free-site'?T.okfs:T.ok,'s');/* same event as the old contact page: the portal counts form_submit + verzonden as a lead */window.branchTrack&&window.branchTrack('form_submit','verzonden')}
+   else{say(T.err+CALL+'.','e');window.branchTrack&&window.branchTrack('form_submit','mislukt')}}
   catch(x){say(T.net+CALL+'.','e')}finally{clearTimeout(slow);bt.disabled=false}})});
 /* sample booking */
 if($('sl'))$('sl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){press($('sl'),b);$('tm').textContent=b.textContent}});
