@@ -3,6 +3,7 @@ window.branchT=window.branchT||(k=>({nl:{consent_text:'Mogen we Google Analytics
 {
 const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 {const dd=document.querySelector('.dd');if(dd){const bt=dd.querySelector('.ddb'),set=o=>{dd.classList.toggle('on',o);if(o)dd.classList.remove('off');bt.setAttribute('aria-expanded',o)},reset=()=>{dd.classList.remove('off');set(false)};bt.addEventListener('click',()=>set(!dd.classList.contains('on')));dd.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);dd.classList.add('off');bt.focus()}});dd.addEventListener('mouseleave',reset);dd.addEventListener('focusout',e=>{if(!dd.contains(e.relatedTarget))reset()})}}
+{const p=document.getElementById('lgp');if(p){const s=p.closest('.lgb');p.addEventListener('click',()=>{const on=s.classList.toggle('paused');p.textContent=on?T.play:T.pause;p.setAttribute('aria-pressed',on)})}}
 const nav=$('nav'),mb=$('mb'),menu=o=>{nav.classList.toggle('on',o);mb.setAttribute('aria-expanded',o)};
 mb.addEventListener('click',()=>menu(!nav.classList.contains('on')));nav.addEventListener('click',()=>menu(false));addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 const WA='https://wa.me/31645055904?text=',press=(box,b)=>all('button',box).forEach(x=>x.setAttribute('aria-pressed',x===b));
