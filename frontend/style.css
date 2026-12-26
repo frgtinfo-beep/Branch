@@ -114,4 +114,6 @@ td:last-child,thead th:last-child{background:#1b263b;border-color:#415a77}
 .gh .pn{background:#fff}.gh .pn.on{background:#1b263b}
 .oh{background:#e0e1dd;color:#0d1b2a}
 .ah{background:#e0e1dd;color:#0d1b2a}.ah dl{color:#415a77;border-top-color:#0d1b2a26}.ah dt{color:#0d1b2a}.ah .cf{background:#1b263b}
-h1 .ey{display:block;font-size:clamp(15px,1.25vw,18px);font-weight:600;letter-spacing:0;line-height:1.4;margin:0 0 .9em;opacity:.82}
+
+/* services dropdown */
+.dd{position:relative;display:flex;align-items:center}.ddb{background:none;border:0;color:inherit;min-width:30px;min-height:44px;margin-left:-10px;display:grid;place-items:center;cursor:pointer;border-radius:2px}.ddb:hover{background:#e0e1dd}.ddb svg{transition:transform .2s}.dd.on .ddb svg{transform:rotate(180deg)}.ddm{display:none;position:absolute;top:100%;left:0;z-index:40;min-width:280px;flex-direction:column;background:#fff;border:1px solid #0d1b2a24;box-shadow:0 14px 30px #0d1b2a1f;padding:8px}.dd:hover .ddm,.dd:focus-within .ddm,.dd.on .ddm{display:flex}.dd.off .ddm{display:none}.ddm a{white-space:nowrap;padding:12px 14px}@media(max-width:1180px){.dd{flex-direction:column;align-items:stretch}.ddb{display:none}.ddm,.dd.off .ddm{display:flex;position:static;min-width:0;border:0;box-shadow:none;padding:0 0 8px 16px;background:none}nav#nav .ddm a{font-size:19px;font-weight:600;padding:9px 16px}}h1 .ey{display:block;font-size:clamp(15px,1.25vw,18px);font-weight:600;letter-spacing:0;line-height:1.4;margin:0 0 .9em;opacity:.82}
