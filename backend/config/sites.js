@@ -9,7 +9,7 @@
 // script-src and connect-src.
 const SITES = [
   { id: "branch", name: "Branch", url: "https://branch.nu" },
-  { id: "okure", name: "Okuré Zorggroep & Solutions", url: "https://okure.nl" },
+  { id: "okure", name: "Okuré Zorggroep & Solutions", url: "https://okure.nl", serverForms: true }, // forms via routes/clientForms.js
   { id: "primecuts", name: "PrimeCuts", url: "https://primecutsnl.com" },
   { id: "freshfadez", name: "Fresh Fadez", url: "https://freshfadezstudios.nl" },
   { id: "brivaro", name: "Brivaro Bemiddeling", url: "https://brivarobemiddeling.nl" },

@@ -1,10 +1,13 @@
 // Website forms of Branch's client sites (static sites on their own domain).
 // The form posts here, we check it and email it straight to the client.
-// Nothing is stored: client forms can contain health or other personal data,
-// so Branch only passes the message on (processor role, no database copy).
+// Nothing of the content is stored: client forms can contain health or other
+// personal data, so Branch only passes the message on (processor role, no
+// database copy). After a successful send, analytics records only THAT a form
+// arrived (form id and page), so the dashboard can count real leads.
 const express = require("express");
 const nodemailer = require("nodemailer");
 const { escapeHtml } = require("../utils/html");
+const { recordServerEvent } = require("./analytics");
 
 const router = express.Router();
 
@@ -150,6 +153,8 @@ router.post("/api/forms/:site", async (req, res) => {
     console.error("Client form mail failed:", error.message);
     return res.status(502).json({ success: false, error: "Could not send" });
   }
+  // Not awaited: the visitor shouldn't wait on analytics
+  recordServerEvent(req, { site: req.params.site, name: "form_sent", label: body.form, path: page, lang });
   return res.status(200).json({ success: true });
 });
 

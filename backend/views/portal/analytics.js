@@ -4,7 +4,7 @@ const { PORTAL_BRAND_HEAD, PORTAL_SCRIPT, portalNav } = require("./brandHead");
 // template literal, so it avoids backticks and template placeholders.
 function analyticsPage({ name, role }, sites) {
   // Safe inside a <script>: "<" can't close the tag
-  const sitesJson = JSON.stringify(sites.map(({ id, name, url }) => ({ id, name, url }))).replace(/</g, "\\u003c");
+  const sitesJson = JSON.stringify(sites.map(({ id, name, url, serverForms }) => ({ id, name, url, serverForms: !!serverForms }))).replace(/</g, "\\u003c");
   return `<!doctype html>
 <html lang="nl">
 <head>
@@ -142,7 +142,7 @@ ${PORTAL_SCRIPT}
   const EVENT_LABELS = {
     contact_link: "Contact-links", start_project: "Knop “Start een project”", package_cta: "Pakket-knoppen", view_packages: "Knop “Bekijk pakketten”",
     whatsapp: "WhatsApp", phone: "Telefoonnummer", email: "E-mailadres", package_details: "“Alle features” geopend",
-    form_submit: "Formulier verstuurd", language: "Taal gewisseld", legal_link: "Juridische pagina's", portal_link: "Portal-login",
+    form_submit: "Formulier: op verzenden gedrukt", form_sent: "Formulier aangekomen", language: "Taal gewisseld", legal_link: "Juridische pagina's", portal_link: "Portal-login",
     booking: "Afspraak / boeken", social: "Social media", outbound: "Externe links", download: "Downloads",
   };
   const BRANCH_PAGE_NAMES = { "/index.html": "Home", "/about.html": "Over ons", "/contact.html": "Contact", "/projects.html": "Projecten", "/privacy.html": "Privacybeleid", "/terms.html": "Algemene voorwaarden", "/refund.html": "Restitutiebeleid", "/cookies.html": "Cookiebeleid" };
@@ -180,6 +180,13 @@ ${PORTAL_SCRIPT}
 
   function tile(label, now, before, hero, shown) {
     return '<div class="tile' + (hero ? " hero" : "") + '"><p class="tile-label">' + label + '</p><p class="tile-value">' + (shown || nf.format(now)) + "</p>" + delta(now, before) + "</div>";
+  }
+
+  // Share of visits with a lead, one decimal under 10%
+  function rate(leads, visits) {
+    if (!visits) return "0%";
+    const p = leads / visits * 100;
+    return (p < 10 ? p.toFixed(1).replace(".", ",") : String(Math.round(p))) + "%";
   }
 
   // 38 s · 1 min 24 s · 12 min
@@ -362,7 +369,10 @@ ${PORTAL_SCRIPT}
     const pct = (n) => Math.round((n || 0) / totalVisits * 100) + "%";
     const langs = Object.keys(data.languages).sort((a, b) => data.languages[b] - data.languages[a]);
     return '<section class="portal-card" aria-labelledby="h-src"><div class="card-head"><h2 class="section-title" id="h-src">Herkomst</h2><span class="card-sub">binnengekomen via</span></div>' +
-      (data.referrers.length ? barRows(data.referrers.map((r) => ({ label: r.source, value: r.visits }))) : '<p class="muted" style="margin:0;">Nog geen bezoekers via andere websites. Direct bezoek (typen of bladwijzer) telt hier niet mee.</p>') +
+      (data.sources && data.sources.length
+        ? barRows(data.sources.map((r) => ({ label: r.source, value: r.visits, sub: pct(r.visits), note: r.leads ? nf.format(r.leads) + " lead" + (r.leads === 1 ? "" : "s") + " · " + rate(r.leads, r.visits) + " conversie" : "" }))) +
+          '<p class="muted" style="margin:10px 0 0;">Per bezoek, op basis van de eerste pagina. Direct = getypt, bladwijzer of link uit een app zonder afzender.</p>'
+        : '<p class="muted" style="margin:0;">Nog geen bezoeken in deze periode.</p>') +
       '<div class="sub-list"><h3>Apparaat</h3>' + barRows([["mobile", "Mobiel"], ["tablet", "Tablet"], ["desktop", "Desktop"]].map((d) => ({ label: d[1], value: data.devices[d[0]] || 0, sub: pct(data.devices[d[0]]) }))) + "</div>" +
       (langs.length ? '<div class="sub-list"><h3>Taal</h3>' + barRows(langs.map((l) => ({ label: LANG_NAMES[l] || l.toUpperCase(), value: data.languages[l], sub: pct(data.languages[l]) }))) + "</div>" : "") +
       "</section>";
@@ -433,34 +443,52 @@ ${PORTAL_SCRIPT}
     document.getElementById("content").innerHTML = html;
   }
 
-  // Client websites: generic clicks from site-analytics.js
+  // Client websites: generic clicks from site-analytics.js, plus forms the
+  // server confirmed (sites with serverForms) and leads counted once per visit
   function renderClientSite() {
     const t = data.totals;
-    const callMail = (c) => sumEvents("phone", c) + sumEvents("email", c);
+    const L = data.leads;
+    const serverForms = !!(siteById(data.site.id) || {}).serverForms;
+    const formsNow = serverForms ? Object.keys(L.forms).reduce((a, k) => a + L.forms[k], 0) : sumEvents("form_submit", true);
+    const formsBefore = serverForms ? sumEvents("form_sent", false) - sumEvents("form_sent", false, "sollicitatie") : sumEvents("form_submit", false);
     let html = siteHead() + '<div class="tiles">' +
-      tile("Bezoeken", t.current.visits, t.previous.visits, true) +
-      tile("Paginaweergaven", t.current.pageviews, t.previous.pageviews) +
-      tile("Formulieren verstuurd", sumEvents("form_submit", true), sumEvents("form_submit", false)) +
+      tile("Bezoeken", t.current.visits, t.previous.visits) +
+      '<div class="tile hero"><p class="tile-label">Leads</p><p class="tile-value">' + nf.format(L.current) + '</p><span class="delta">' + rate(L.current, t.current.visits) + " van de bezoeken</span>" + delta(L.current, L.previous) + "</div>" +
+      tile(serverForms ? "Formulieren aangekomen" : "Formulieren verstuurd", formsNow, formsBefore) +
       tile("WhatsApp-klikken", sumEvents("whatsapp", true), sumEvents("whatsapp", false)) +
-      tile("Bel- & mailklikken", callMail(true), callMail(false)) +
+      tile("Belklikken", sumEvents("phone", true), sumEvents("phone", false)) +
       tile("Gem. bezoekduur", data.duration.current.avgSeconds, data.duration.previous.avgSeconds, false, data.duration.current.visits ? formatDuration(data.duration.current.avgSeconds) : "–") +
       "</div>" + chartSection();
 
-    const clickTotals = clickTotalsExcept([]);
-    const contactPlaces = groupByLabel(["whatsapp", "phone", "email", "contact_link", "booking"]);
-    const destinations = groupByLabel(["social", "outbound"]);
-    const forms = groupByLabel(["form_submit"]);
+    const TYPE_LABELS = { form: serverForms ? "Formulier aangekomen" : "Formulier", phone: "Klik op bellen", whatsapp: "Klik op WhatsApp", email: "Klik op e-mail" };
+    const typeRows = ["form", "phone", "whatsapp", "email"].map((k) => ({ label: TYPE_LABELS[k], value: L.byType[k] || 0 }));
+    const formRows = sortedRows(L.forms);
+    const landingRows = (data.landings || []).filter((r) => r.leads).map((r) => ({ label: r.path, value: r.leads, sub: rate(r.leads, r.visits), note: nf.format(r.visits) + " bezoeken begonnen hier" }));
 
     html += '<div class="an-grid">';
-    html += '<section class="portal-card" aria-labelledby="h-clicks"><div class="card-head"><h2 class="section-title" id="h-clicks">Alle klikken</h2></div>' +
+    html += '<section class="portal-card" aria-labelledby="h-leads"><div class="card-head"><h2 class="section-title" id="h-leads">Leads</h2><span class="card-sub">bezoeken met minstens één contactactie</span></div>' +
+      '<p class="muted" style="margin:-4px 0 14px;">Zoals een conversie in Google Ads met telling “één”: belt iemand én stuurt hij een formulier in hetzelfde bezoek, dan telt dat als <strong class="ink">1 lead</strong>. ' +
+      (serverForms ? "Formulieren tellen pas als ze echt bij de klant zijn aangekomen." : "Formulieren tellen zodra er op verzenden is gedrukt.") + "</p>" +
+      '<div class="sub-list" style="margin-top:0;"><h3>Soort contact</h3>' + barRows(typeRows, { emptyNote: "Nog geen leads in deze periode." }) + "</div>" +
+      (formRows.length > 1 ? '<div class="sub-list"><h3>Welk formulier</h3>' + barRows(formRows) + "</div>" : "") +
+      (L.applications.current ? '<p class="muted" style="margin:14px 0 0;">Daarnaast ' + nf.format(L.applications.current) + " sollicitatie" + (L.applications.current === 1 ? "" : "s") + " (telt niet als lead).</p>" : "") +
+      "</section>";
+    html += '<section class="portal-card" aria-labelledby="h-land"><div class="card-head"><h2 class="section-title" id="h-land">Leads per landingspagina</h2><span class="card-sub">eerste pagina van het bezoek · conversie</span></div>' +
+      (landingRows.length ? barRows(landingRows) : '<p class="muted" style="margin:0;">Nog geen leads in deze periode.</p>') +
+      (Object.keys(L.byCampaign).length ? '<div class="sub-list"><h3>Per campagne (utm_campaign)</h3>' + barRows(sortedRows(L.byCampaign)) + "</div>" : "") +
+      "</section>";
+
+    const clickTotals = clickTotalsExcept(["form_submit", "form_sent"]);
+    const contactPlaces = groupByLabel(["whatsapp", "phone", "email", "contact_link", "booking"]);
+    const destinations = groupByLabel(["social", "outbound"]);
+    html += '<section class="portal-card" aria-labelledby="h-clicks"><div class="card-head"><h2 class="section-title" id="h-clicks">Alle klikken</h2><span class="card-sub">elke klik telt</span></div>' +
       barRows(sortedRows(clickTotals, EVENT_LABELS), { emptyNote: "Nog geen klikken in deze periode." }) +
       (Object.keys(contactPlaces).length ? '<div class="sub-list"><h3>Waar wordt op contact geklikt</h3>' + barRows(sortedRows(contactPlaces)) + "</div>" : "") +
-      (Object.keys(forms).length > 1 ? '<div class="sub-list"><h3>Welk formulier</h3>' + barRows(sortedRows(forms)) + "</div>" : "") +
       "</section>";
     html += '<section class="portal-card" aria-labelledby="h-out"><div class="card-head"><h2 class="section-title" id="h-out">Doorgeklikt naar</h2><span class="card-sub">socials en andere sites</span></div>' +
       (Object.keys(destinations).length ? barRows(sortedRows(destinations)) : '<p class="muted" style="margin:0;">Nog geen klikken naar socials of andere websites in deze periode.</p>') +
       "</section>";
-    html += pagesSection({}) + durationSection() + sourcesSection() + "</div>";
+    html += sourcesSection() + pagesSection({}) + durationSection() + "</div>";
     document.getElementById("content").innerHTML = html;
   }
 
