@@ -25,7 +25,7 @@ team right after deploy.
 | 16 | Broken links | Pass for internal links and anchors on all pages (scripted). Old URLs redirect with 301: about → over-ons, projects → werk, contact → afspraak (tested). **Live:** check the external links (Trustpilot, primecutsnl.com, freshfadezstudios.nl, wa.me). |
 | 17 | Form validation | Pass. Both forms check in the browser with an error under each field, and post to the existing `/api/contact` and `/api/free-site` with exactly the fields the server validates (tested against the server's rules). **Live:** send one real test request through each form and confirm the email and the portal entry arrive. |
 | 18 | Spam and abuse protection | Pass. Honeypot field on both forms (the server already honours it for free-site); rate limiting already on both endpoints. |
-| 19 | Analytics | Pass. First-party `analytics.js` on every page; new events `appointment_submit` and `free_site_submit`; the portal's page names now include the new pages. |
+| 19 | Analytics | Pass. First-party `analytics.js` on every page. Both forms send `form_submit` with "verzonden" after a real send, and calls, WhatsApp and email clicks are tracked, so they count as leads in the portal (tested). The portal's page names include the new pages. |
 | 20 | Clear, consistent CTAs | Pass. One main action everywhere ("Plan een afspraak" / "Book a meeting"), visible on the first phone screen, with a fixed call and book bar on phones. |
 
 ## Notes for the developers
