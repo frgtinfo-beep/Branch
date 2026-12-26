@@ -31,8 +31,10 @@
     return /^[a-z]{2}$/.test(l) ? l : "nl";
   }
   function path() {
-    // "/", "/index.html" and "/nl/" vs "/nl/index.html" count as the same page
-    return location.pathname.replace(/\/index\.html?$/, "/") || "/";
+    // "/", "/index.html", "/nachtzorg.html" and "/nachtzorg" count as the same page
+    var p = location.pathname.replace(/\/index\.html?$/i, "/").replace(/\.html?$/i, "");
+    if (p.length > 1) p = p.replace(/\/+$/, "");
+    return p || "/";
   }
 
   function send(payload) {
@@ -48,15 +50,19 @@
   }
 
   // Page view: referrer is reduced to a host name, and only when it's another site
-  var ref = "";
+  var ref = "", medium = "", campaign = "";
   try {
-    ref = new URLSearchParams(location.search).get("utm_source") || "";
+    var qs = new URLSearchParams(location.search);
+    ref = qs.get("utm_source") || "";
+    medium = qs.get("utm_medium") || "";
+    campaign = qs.get("utm_campaign") || "";
+    if (!medium && (qs.get("gclid") || qs.get("gbraid") || qs.get("wbraid"))) { medium = "cpc"; ref = ref || "google"; }
     if (!ref && document.referrer) {
       var refHost = new URL(document.referrer).hostname.replace(/^www\./, "");
       if (refHost && refHost !== host.replace(/^www\./, "")) ref = refHost;
     }
   } catch (e) {}
-  send({ type: "pageview", ref: ref });
+  send({ type: "pageview", ref: ref, medium: medium, campaign: campaign });
 
   function track(name, label) { send({ type: "event", name: name, label: label || "" }); }
   window.branchSiteTrack = track;

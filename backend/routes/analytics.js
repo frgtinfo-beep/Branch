@@ -41,6 +41,41 @@ function clean(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+// Client sites: "/nachtzorg.html", "/nachtzorg" and "/nachtzorg/" are one page.
+// branch.nu itself keeps its .html paths (the dashboard names them).
+function normalizePath(path, site) {
+  let p = path || "/";
+  if (site !== "branch") {
+    p = p.replace(/\/index\.html?$/i, "/").replace(/\.html?$/i, "");
+    if (p.length > 1) p = p.replace(/\/+$/, "");
+  }
+  return p || "/";
+}
+
+// Actions that count as a lead. "form_sent" is only ever written by the
+// server after a form really arrived (routes/clientForms.js), never by a
+// browser. Job applications are forms too, but not leads.
+const LEAD_EVENTS = ["phone", "whatsapp", "email", "form_sent"];
+const NOT_A_LEAD_FORMS = new Set(["sollicitatie"]);
+// Sites without server-confirmed forms fall back to the browser's
+// "form_submit" (branch.nu sends label "verzonden" only after a real send).
+const LEAD_EVENT_NAMES = [...LEAD_EVENTS, "form_submit"];
+
+// What one lead row counts as: "form", "phone", "whatsapp", "email",
+// "application" (job form, not a lead) or null (ignore).
+function leadKind(siteConfig, name, label) {
+  if (name === "form_sent") {
+    if (!siteConfig.serverForms) return null;
+    return NOT_A_LEAD_FORMS.has(label) ? "application" : "form";
+  }
+  if (name === "form_submit") {
+    if (siteConfig.serverForms) return null;
+    if (siteConfig.id === "branch") return label === "verzonden" ? "form" : null;
+    return "form";
+  }
+  return LEAD_EVENTS.includes(name) ? name : null;
+}
+
 // --- daily salt (kept in the db so restarts on the same day don't double-count)
 // Cached as a promise so requests arriving together on a new day share one
 // lookup instead of each creating (and overwriting) a different salt.
@@ -60,6 +95,41 @@ async function loadSalt(day) {
   const salt = crypto.randomBytes(32).toString("hex");
   await col.updateOne({ _id: SALT_DOC_ID }, { $set: { day, salt } }, { upsert: true });
   return salt;
+}
+
+async function visitorFor(req, day) {
+  const salt = await saltFor(day);
+  return crypto.createHash("sha256").update(`${salt}|${req.ip}|${req.get("user-agent") || ""}`).digest("hex").slice(0, 16);
+}
+
+// Server-side event for a client site, linked to the same anonymous
+// visitor-of-the-day as the browser's page views (same salt, IP and user
+// agent), so a sent form can be tied to where that visit came from.
+// Stores only the event name, the form id and the page, never form content.
+async function recordServerEvent(req, { site, name, label, path, lang }) {
+  try {
+    if (!SITE_IDS.has(site)) return;
+    const now = new Date();
+    const day = amsterdamDay(now);
+    const col = await analytics();
+    await col.insertOne({
+      ts: now,
+      day,
+      type: "event",
+      name: clean(name, 40),
+      label: clean(label, 60),
+      path: normalizePath(clean(path, 120), site),
+      ref: "",
+      device: "",
+      lang: lang === "en" ? "en" : "nl",
+      host: clean(new URL(req.get("Origin") || "https://x.invalid").hostname, 80).toLowerCase(),
+      site,
+      v: await visitorFor(req, day),
+      server: true,
+    });
+  } catch (err) {
+    console.error("analytics server event failed:", err.message);
+  }
 }
 
 // --- simple per-IP rate limit (in memory; IPs are not persisted)
@@ -95,8 +165,7 @@ router.post("/api/collect", express.text({ type: "*/*", limit: "4kb" }), async (
 
     const now = new Date();
     const day = amsterdamDay(now);
-    const salt = await saltFor(day);
-    const visitor = crypto.createHash("sha256").update(`${salt}|${req.ip}|${ua}`).digest("hex").slice(0, 16);
+    const visitor = await visitorFor(req, day);
 
     const device = ["mobile", "tablet", "desktop"].includes(body.device) ? body.device : "desktop";
     const col = await analytics();
@@ -106,8 +175,10 @@ router.post("/api/collect", express.text({ type: "*/*", limit: "4kb" }), async (
       type,
       name,
       label: clean(body.label, 60),
-      path: clean(body.path, 120) || "/",
+      path: normalizePath(clean(body.path, 120), site),
       ref: clean(body.ref, 80).toLowerCase(),
+      ...(type === "pageview" && body.medium ? { medium: clean(body.medium, 40).toLowerCase() } : {}),
+      ...(type === "pageview" && body.campaign ? { campaign: clean(body.campaign, 80).toLowerCase() } : {}),
       device,
       lang: /^[a-z]{2}$/.test(body.lang) ? body.lang : "nl",
       host: clean(body.host, 80).toLowerCase(),
@@ -119,6 +190,21 @@ router.post("/api/collect", express.text({ type: "*/*", limit: "4kb" }), async (
     console.error("analytics collect failed:", err.message);
   }
 });
+
+// Where a visit came from, in words the dashboard shows. Uses the first page
+// view of the visit (its referrer host or utm_source, plus utm_medium).
+const SEARCH_ENGINES = /(^|\.)(bing|duckduckgo|ecosia|yahoo|startpage|qwant|brave)\./;
+const SOCIAL_HOSTS = /(^|\.)(instagram|facebook|fb|tiktok|linkedin|youtube|youtu|twitter|x|t|snapchat|pinterest|threads|whatsapp|wa)\.(com|be|me|co|net)$|^(ig|fb|lnkd\.in)$/;
+const PAID_MEDIUMS = new Set(["cpc", "ppc", "paid", "paidsearch", "paid_search", "paid-social", "paidsocial", "cpm", "display"]);
+function sourceOf(ref, medium) {
+  const r = (ref || "").replace(/^www\./, "");
+  if (medium && PAID_MEDIUMS.has(medium)) return /google/.test(r) ? "Google Ads" : /facebook|instagram|meta|fb|ig/.test(r) ? "Meta-advertenties" : "Advertentie: " + (r || "onbekend");
+  if (!r) return "Direct";
+  if (/(^|\.)google\./.test(r) || r === "google") return "Google (zoeken)";
+  if (SEARCH_ENGINES.test(r) || ["bing", "duckduckgo", "ecosia"].includes(r)) return "Andere zoekmachine";
+  if (SOCIAL_HOSTS.test(r) || ["instagram", "facebook", "tiktok", "linkedin", "snapchat"].includes(r)) return "Social media";
+  return r;
+}
 
 // --- dashboard
 
@@ -152,7 +238,7 @@ router.get("/api/portal/analytics/sites", requirePortalApi, requireRole("admin",
   const current = all.slice(days);
 
   const col = await analytics();
-  const [visits, live] = await Promise.all([
+  const [visits, live, leadRows] = await Promise.all([
     col.aggregate([
       { $match: { day: { $gte: all[0], $lte: today }, host: { $nin: LOCAL_HOSTS }, type: "pageview" } },
       { $group: { _id: { site: "$site", day: "$day", v: "$v" }, pageviews: { $sum: 1 } } },
@@ -163,7 +249,25 @@ router.get("/api/portal/analytics/sites", requirePortalApi, requireRole("admin",
       { $group: { _id: { site: "$site", v: "$v" } } },
       { $group: { _id: "$_id.site", n: { $sum: 1 } } },
     ]).toArray(),
+    col.aggregate([
+      { $match: { day: { $gte: all[0], $lte: today }, host: { $nin: LOCAL_HOSTS }, type: "event", name: { $in: LEAD_EVENT_NAMES } } },
+      { $group: { _id: { site: "$site", day: "$day", v: "$v", name: "$name", label: "$label" } } },
+    ]).toArray(),
   ]);
+
+  // Leads = visits (visitor-days) with at least one lead action
+  const leadVisits = {};
+  leadRows.forEach(({ _id }) => {
+    const cfg = SITES.find((x) => x.id === _id.site);
+    const kind = cfg && leadKind(cfg, _id.name, _id.label);
+    if (!kind || kind === "application") return;
+    leadVisits[_id.site + "|" + _id.day + "|" + _id.v] = { site: _id.site, current: _id.day >= firstCurrent };
+  });
+  const leadsBySite = {};
+  Object.values(leadVisits).forEach(({ site, current }) => {
+    const e = leadsBySite[site] || (leadsBySite[site] = { current: 0, previous: 0 });
+    e[current ? "current" : "previous"] += 1;
+  });
 
   const liveBySite = Object.fromEntries(live.map((l) => [l._id, l.n]));
   const sites = SITES.map((site) => {
@@ -180,6 +284,7 @@ router.get("/api/portal/analytics/sites", requirePortalApi, requireRole("admin",
       ...site,
       liveVisitors: liveBySite[site.id] || 0,
       totals,
+      leads: leadsBySite[site.id] || { current: 0, previous: 0 },
       daily: current.map((d) => byDay[d] || 0),
     };
   });
@@ -198,23 +303,25 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
   const match = { day: { $gte: all[0], $lte: today }, host: { $nin: LOCAL_HOSTS }, site: site.id };
 
   const col = await analytics();
-  const [visits, pages, referrers, events, live, visitDurations, pageDurations] = await Promise.all([
-    // One row per visitor per day
+  const [visits, pageRows, leadRows, events, live, visitDurations, pageDurations] = await Promise.all([
+    // One row per visitor per day, with the first page view's details
     col.aggregate([
       { $match: { ...match, type: "pageview" } },
-      { $group: { _id: { day: "$day", v: "$v" }, pageviews: { $sum: 1 }, device: { $first: "$device" }, lang: { $first: "$lang" } } },
+      { $sort: { ts: 1 } },
+      { $group: {
+        _id: { day: "$day", v: "$v" }, pageviews: { $sum: 1 }, device: { $first: "$device" }, lang: { $first: "$lang" },
+        landing: { $first: "$path" }, ref: { $first: "$ref" }, medium: { $first: "$medium" }, campaign: { $first: "$campaign" },
+      } },
     ]).toArray(),
+    // Grouped in code afterwards, so old ".html" paths merge with clean ones
     col.aggregate([
       { $match: { ...match, type: "pageview", day: { $gte: firstCurrent, $lte: today } } },
-      { $group: { _id: "$path", pageviews: { $sum: 1 } } },
-      { $sort: { pageviews: -1 } },
-      { $limit: 10 },
+      { $group: { _id: { path: "$path", day: "$day", v: "$v" }, pageviews: { $sum: 1 } } },
     ]).toArray(),
+    // Lead actions per visit (one row per visit, action and label)
     col.aggregate([
-      { $match: { ...match, type: "pageview", day: { $gte: firstCurrent, $lte: today }, ref: { $ne: "" } } },
-      { $group: { _id: "$ref", visits: { $sum: 1 } } },
-      { $sort: { visits: -1 } },
-      { $limit: 10 },
+      { $match: { ...match, type: "event", name: { $in: LEAD_EVENT_NAMES } } },
+      { $group: { _id: { day: "$day", v: "$v", name: "$name", label: "$label" }, n: { $sum: 1 } } },
     ]).toArray(),
     col.aggregate([
       { $match: { ...match, type: "event" } },
@@ -260,9 +367,76 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
       visits: currentDurations.filter((s) => s < max && s >= (i ? BUCKETS[i - 1][1] : 0)).length,
     })),
   };
-  const avgByPath = Object.fromEntries(pageDurations.map((p) => [p._id, Math.round(p.avgSeconds)]));
+  const norm = (p) => normalizePath(p, site.id);
+  const avgAcc = {};
+  pageDurations.forEach((p) => {
+    const k = norm(p._id);
+    avgAcc[k] = avgAcc[k] || [];
+    avgAcc[k].push(p.avgSeconds);
+  });
+  const avgByPath = Object.fromEntries(Object.entries(avgAcc).map(([k, list]) => [k, Math.round(list.reduce((a, b) => a + b, 0) / list.length)]));
+  // Views and visits per page; old ".html" and clean paths merge here
+  const pageViews = {};
+  const pageVisits = {};
+  pageRows.forEach((p) => {
+    const k = norm(p._id.path);
+    pageViews[k] = (pageViews[k] || 0) + p.pageviews;
+    (pageVisits[k] = pageVisits[k] || new Set()).add(p._id.day + "|" + p._id.v);
+  });
+  const pages = Object.entries(pageViews).sort((a, b) => b[1] - a[1]).slice(0, 15);
 
-  const daily = Object.fromEntries(current.map((d) => [d, { day: d, visits: 0, pageviews: 0 }]));
+  const daily = Object.fromEntries(current.map((d) => [d, { day: d, visits: 0, pageviews: 0, leads: 0 }]));
+
+  // --- leads: like a Google Ads conversion counted "one per visit"
+  const leadKey = (day, v) => day + "|" + v;
+  const visitLeads = {}; // key -> { types:Set, forms:Set, applications:n }
+  leadRows.forEach(({ _id }) => {
+    const k = leadKey(_id.day, _id.v);
+    const kind = leadKind(site, _id.name, _id.label);
+    if (!kind) return;
+    const entry = visitLeads[k] || (visitLeads[k] = { types: new Set(), forms: new Set(), applications: 0, day: _id.day });
+    if (kind === "application") { entry.applications += 1; return; }
+    if (kind === "form") entry.forms.add(_id.name === "form_sent" ? _id.label || "formulier" : _id.label && _id.label !== "verzonden" ? _id.label : "Formulier");
+    entry.types.add(kind);
+  });
+  const visitInfo = {};
+  visits.forEach(({ _id, landing, ref, medium, campaign }) => {
+    visitInfo[leadKey(_id.day, _id.v)] = { landing: norm(landing), source: sourceOf(ref, medium), campaign: campaign || "" };
+  });
+  const leads = {
+    current: 0, previous: 0,
+    byType: { form: 0, phone: 0, whatsapp: 0, email: 0 },
+    forms: {},
+    applications: { current: 0, previous: 0 },
+    bySource: {}, byLanding: {}, byCampaign: {},
+  };
+  Object.entries(visitLeads).forEach(([k, e]) => {
+    const bucket = e.day >= firstCurrent ? "current" : "previous";
+    leads.applications[bucket] += e.applications;
+    if (!e.types.size) return;
+    leads[bucket] += 1;
+    if (bucket !== "current") return;
+    if (daily[e.day]) daily[e.day].leads += 1;
+    e.types.forEach((t) => { leads.byType[t] += 1; });
+    e.forms.forEach((f) => { leads.forms[f] = (leads.forms[f] || 0) + 1; });
+    const info = visitInfo[k] || { landing: "(onbekend)", source: "Onbekend", campaign: "" };
+    leads.bySource[info.source] = (leads.bySource[info.source] || 0) + 1;
+    leads.byLanding[info.landing] = (leads.byLanding[info.landing] || 0) + 1;
+    if (info.campaign) leads.byCampaign[info.campaign] = (leads.byCampaign[info.campaign] || 0) + 1;
+  });
+  // Visits per source and landing page in this period, to show conversion rates
+  const visitsBySource = {};
+  const visitsByLanding = {};
+  visits.forEach(({ _id }) => {
+    if (_id.day < firstCurrent) return;
+    const info = visitInfo[leadKey(_id.day, _id.v)];
+    visitsBySource[info.source] = (visitsBySource[info.source] || 0) + 1;
+    visitsByLanding[info.landing] = (visitsByLanding[info.landing] || 0) + 1;
+  });
+  const withRate = (visitsMap, leadsMap) => Object.keys(visitsMap)
+    .map((k) => ({ key: k, visits: visitsMap[k], leads: leadsMap[k] || 0 }))
+    .sort((a, b) => b.leads - a.leads || b.visits - a.visits);
+
   const totals = { current: { visits: 0, pageviews: 0 }, previous: { visits: 0, pageviews: 0 } };
   const devices = {};
   const languages = {};
@@ -287,9 +461,18 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
     liveVisitors: live[0] ? live[0].n : 0,
     totals,
     daily: current.map((d) => daily[d]),
-    pages: pages.map((p) => ({ path: p._id, pageviews: p.pageviews, avgSeconds: avgByPath[p._id] || 0 })),
+    pages: pages.map(([path, pageviews]) => ({ path, pageviews, visits: pageVisits[path].size, avgSeconds: avgByPath[path] || 0 })),
     duration,
-    referrers: referrers.map((r) => ({ source: r._id, visits: r.visits })),
+    sources: withRate(visitsBySource, leads.bySource).slice(0, 10).map((r) => ({ source: r.key, visits: r.visits, leads: r.leads })),
+    landings: withRate(visitsByLanding, leads.byLanding).slice(0, 10).map((r) => ({ path: r.key, visits: r.visits, leads: r.leads })),
+    leads: {
+      current: leads.current,
+      previous: leads.previous,
+      byType: leads.byType,
+      forms: leads.forms,
+      applications: leads.applications,
+      byCampaign: leads.byCampaign,
+    },
     devices,
     languages,
     events: eventRows,
@@ -297,3 +480,6 @@ router.get("/api/portal/analytics", requirePortalApi, requireRole("admin", "best
 });
 
 module.exports = router;
+module.exports.recordServerEvent = recordServerEvent;
+module.exports.sourceOf = sourceOf;
+module.exports.normalizePath = normalizePath;
