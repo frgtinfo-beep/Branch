@@ -5,7 +5,7 @@
 const { escapeHtml } = require("../../utils/html");
 
 const PORTAL_BRAND_HEAD = `
-<link rel="icon" href="/images/Ontwerp zonder titel-3.png" type="image/x-icon">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>
   // Set the theme before first paint so dark mode never flashes light.
   (function () {
@@ -15,38 +15,36 @@ const PORTAL_BRAND_HEAD = `
     document.documentElement.setAttribute("data-theme", theme);
   })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+  @font-face{font-family:'Instrument Sans';src:url('/instrument-sans.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
   :root {
-    --branch-blue-dark: #032F8A;
-    --branch-blue-darker: #02226A;
-    --branch-blue: #0B6DFF;
-    --branch-cyan: #14B8E6;
-    --branch-green: #78DB55;
+    --branch-blue-dark: #1b263b;
+    --branch-blue-darker: #0d1b2a;
+    --branch-blue: #415a77;
+    --branch-cyan: #778da9;
+    --branch-green: #e0e1dd;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --radius: 10px;
+    --radius: 2px;
     color-scheme: light;
-    --background: #F4F7FB;
+    --background: #f4f4f2;
     --surface: #FFFFFF;
-    --surface-muted: #F8FAFC;
-    --surface-hover: #F1F5F9;
-    --surface-sunken: #EAEFF6;
-    --chip: #EEF2F7;
-    --hairline: #F1F5F9;
-    --border: #E3E8EF;
-    --border-strong: #CBD5E1;
-    --ink: #05070F;
-    --text-dark: #111827;
-    --text-2: #374151;
-    --text-light: #5B6472;
-    --primary: #032F8A;
-    --primary-hover: #02226A;
-    --link: #032F8A;
-    --focus: #0B6DFF;
-    --accent-soft: rgba(11,109,255,0.1);
-    --accent-text: #032F8A;
+    --surface-muted: #f7f7f5;
+    --surface-hover: #ececea;
+    --surface-sunken: #e0e1dd;
+    --chip: #e7e8e4;
+    --hairline: #ececea;
+    --border: #d8dad5;
+    --border-strong: #b5bab4;
+    --ink: #0d1b2a;
+    --text-dark: #0d1b2a;
+    --text-2: #1b263b;
+    --text-light: #415a77;
+    --primary: #0d1b2a;
+    --primary-hover: #1b263b;
+    --link: #1b263b;
+    --focus: #415a77;
+    --accent-soft: rgba(65,90,119,0.12);
+    --accent-text: #1b263b;
     --danger: #B91C1C;
     --danger-solid: #B91C1C;
     --danger-bg: #FEE2E2;
@@ -63,25 +61,25 @@ const PORTAL_BRAND_HEAD = `
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --background: #0A1020;
-    --surface: #111A2E;
-    --surface-muted: #0E1628;
-    --surface-hover: #1A2640;
-    --surface-sunken: #0C1424;
-    --chip: #1C2842;
-    --hairline: #1A2640;
-    --border: #22304C;
-    --border-strong: #34466B;
-    --ink: #F3F6FB;
-    --text-dark: #DDE4EF;
-    --text-2: #C1CAD8;
-    --text-light: #93A0B6;
-    --primary: #2F6FEB;
-    --primary-hover: #4A83F0;
-    --link: #8DB4FF;
-    --focus: #8DB4FF;
-    --accent-soft: rgba(90,150,255,0.16);
-    --accent-text: #A9C6FF;
+    --background: #0b1622;
+    --surface: #13202f;
+    --surface-muted: #101c29;
+    --surface-hover: #1b2a3b;
+    --surface-sunken: #0d1b2a;
+    --chip: #1b263b;
+    --hairline: #1b2a3b;
+    --border: #26364a;
+    --border-strong: #415a77;
+    --ink: #f4f4f2;
+    --text-dark: #e0e1dd;
+    --text-2: #c9ced2;
+    --text-light: #9fb0c3;
+    --primary: #415a77;
+    --primary-hover: #4f6b8c;
+    --link: #c9d4e2;
+    --focus: #9fb0c3;
+    --accent-soft: rgba(159,176,195,0.16);
+    --accent-text: #c9d4e2;
     --danger: #F87171;
     --danger-solid: #DC2626;
     --danger-bg: #3A1518;
@@ -98,8 +96,8 @@ const PORTAL_BRAND_HEAD = `
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text-dark); background: var(--background); line-height: 1.5; -webkit-font-smoothing: antialiased; }
-  ::selection { background: var(--branch-green); color: var(--ink); }
+  body { margin: 0; font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text-dark); background: var(--background); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--ink); color: var(--background); }
   a { color: var(--link); text-underline-offset: 3px; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -108,13 +106,13 @@ const PORTAL_BRAND_HEAD = `
   /* Navigation */
   .portal-nav { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); }
   .portal-nav-inner { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .portal-logo { font-weight: 900; font-size: 1.3rem; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); white-space: nowrap; }
-  .portal-logo span { color: var(--branch-cyan); }
+  .portal-logo { font-weight: 700; font-size: 1.3rem; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); white-space: nowrap; }
+  .portal-logo span { color: var(--text-light); }
   .portal-links { display: flex; gap: 2px; flex-wrap: wrap; }
-  .portal-links a { position: relative; text-decoration: none; color: var(--text-light); font-weight: 600; font-size: 0.9rem; padding: 8px 12px; border-radius: 8px; transition: background-color 150ms ease, color 150ms ease; }
+  .portal-links a { position: relative; text-decoration: none; color: var(--text-light); font-weight: 600; font-size: 0.9rem; padding: 8px 12px; border-radius: 2px; transition: background-color 150ms ease, color 150ms ease; }
   .portal-links a:hover { background: var(--chip); color: var(--ink); }
   .portal-links a[aria-current="page"] { color: var(--ink); }
-  .portal-links a[aria-current="page"]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -11px; height: 2px; background: var(--branch-green); }
+  .portal-links a[aria-current="page"]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -11px; height: 2px; background: var(--ink); }
   .portal-user { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-light); }
   .theme-toggle svg { width: 16px; height: 16px; }
   .theme-toggle .icon-sun { display: none; }
@@ -134,7 +132,7 @@ const PORTAL_BRAND_HEAD = `
   .empty { border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 22px 16px; text-align: center; color: var(--text-light); font-size: 0.875rem; }
 
   /* Buttons */
-  .portal-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; background: var(--primary); color: #fff; border: 1px solid transparent; text-decoration: none; font-weight: 700; font-size: 0.875rem; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease, transform 120ms var(--ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .portal-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; background: var(--primary); color: #fff; border: 1px solid transparent; text-decoration: none; font-weight: 700; font-size: 0.875rem; padding: 8px 16px; border-radius: 2px; cursor: pointer; font-family: inherit; white-space: nowrap; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease, transform 120ms var(--ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .portal-btn:hover { background: var(--primary-hover); }
   .portal-btn:active { transform: scale(0.97); }
   .portal-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
@@ -146,14 +144,14 @@ const PORTAL_BRAND_HEAD = `
   .portal-btn.ghost-danger { background: transparent; color: var(--danger); border-color: transparent; }
   .portal-btn.ghost-danger:hover { background: var(--danger-bg); }
   .portal-btn.small { min-height: 30px; padding: 4px 10px; font-size: 0.8rem; }
-  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; font-size: 0.9rem; transition: background-color 150ms ease; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 2px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; font-size: 0.9rem; transition: background-color 150ms ease; }
   .icon-btn:hover { background: var(--surface-hover); }
   .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
   /* Form controls */
   /* :where() keeps these at single-class specificity so page styles can override them */
   .control, .portal-main :where(input:not([type=checkbox], [type=file], [type=hidden]), select, textarea), .modal :where(input:not([type=checkbox], [type=file], [type=hidden]), select, textarea) {
-    width: 100%; padding: 9px 11px; min-height: 40px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; transition: border-color 150ms ease, box-shadow 150ms ease;
+    width: 100%; padding: 9px 11px; min-height: 40px; border: 1px solid var(--border-strong); border-radius: 2px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; transition: border-color 150ms ease, box-shadow 150ms ease;
   }
   :where(.portal-main, .modal) :where(input:not([type=date]), select) { height: 40px; }
   :where(.portal-main, .modal) input[type=date] { height: 40px; padding-top: 0; padding-bottom: 0; }
@@ -186,7 +184,7 @@ const PORTAL_BRAND_HEAD = `
   /* Modal */
   .modal-backdrop { position: fixed; inset: 0; background: var(--backdrop); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
   .modal-backdrop.open { display: flex; animation: portal-fade 160ms ease-out; }
-  .modal { background: var(--surface); border-radius: 14px; padding: 24px; max-width: 480px; width: 100%; max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: 0 24px 60px -12px var(--shadow-strong); border: 1px solid var(--border); animation: portal-pop 200ms var(--ease-out); }
+  .modal { background: var(--surface); border-radius: 2px; padding: 24px; max-width: 480px; width: 100%; max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: 0 24px 60px -12px var(--shadow-strong); border: 1px solid var(--border); animation: portal-pop 200ms var(--ease-out); }
   .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
   .modal-header h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
   .modal form { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
@@ -196,7 +194,7 @@ const PORTAL_BRAND_HEAD = `
 
   /* Toast */
   .toast-region { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
-  .toast { pointer-events: auto; background: var(--ink); color: var(--background); padding: 10px 16px; border-radius: 10px; font-size: 0.875rem; font-weight: 500; box-shadow: 0 12px 32px -8px var(--shadow-strong); animation: portal-toast 220ms var(--ease-out); }
+  .toast { pointer-events: auto; background: var(--ink); color: var(--background); padding: 10px 16px; border-radius: 2px; font-size: 0.875rem; font-weight: 500; box-shadow: 0 12px 32px -8px var(--shadow-strong); animation: portal-toast 220ms var(--ease-out); }
   .toast.error { background: var(--danger-solid); color: #fff; }
   .toast.success { background: var(--success-solid); color: #fff; }
 
@@ -356,7 +354,7 @@ function portalNav({ active, role, name }) {
   return `
 <nav class="portal-nav" aria-label="Portal">
   <div class="portal-nav-inner">
-    <a href="/portal" class="portal-logo" translate="no">Branch<span>.</span></a>
+    <a href="/portal" class="portal-logo" translate="no">Branch</a>
     <div class="portal-links">${links}${analyticsLink}${settingsLink}</div>
     <div class="portal-user">
       <span class="portal-avatar" aria-hidden="true">${escapeHtml(initials(name))}</span>
