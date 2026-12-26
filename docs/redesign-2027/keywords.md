@@ -37,3 +37,16 @@ Negative keywords for ads: gratis (except the free-website campaign), zelf, word
 
 - A page "Website laten maken in Almere" with real Almere clients or work, not a copy of the home page.
 - A small Search campaign on "google ads uitbesteden" and "website laten maken almere" once conversion tracking works.
+
+## Keyword pages (added 26 Dec 2026)
+
+Separate pages so the home page and Branch's message stay as they are. Each follows the 9-part structure and only uses facts that are already on the site.
+
+| Page | Main keywords | EN |
+|---|---|---|
+| /website-laten-maken.html | website laten maken, professionele website laten maken, website laten bouwen | /en/website-design.html |
+| /google-ads-uitbesteden.html | google ads uitbesteden, google ads specialist, google ads bureau, adverteren op google | /en/google-ads-management.html |
+| /website-laten-maken-lelystad-almere.html | website laten maken almere / lelystad / flevoland, webdesign lelystad | /en/website-design-lelystad-almere.html |
+
+Cost searches stay on /prijzen.html and free-website searches on /gratis-website.html, so two pages never compete for the same search.
+Links: footer on every page, and from the Google Ads and Websites sections on /diensten.html. Main menu unchanged.
