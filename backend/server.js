@@ -29,6 +29,7 @@ const portalCalendarRouter = require("./routes/portal/calendar");
 const portalCalendarFeedRouter = require("./routes/portal/calendarFeed");
 const analyticsRouter = require("./routes/analytics");
 const clientFormsRouter = require("./routes/clientForms");
+const { createClientMailRouter } = require("./routes/clientMail");
 const registrationsRouter = require("./routes/registrations");
 
 const app = express();
@@ -120,6 +121,7 @@ app.use(portalCalendarRouter);
 app.use(portalCalendarFeedRouter);
 app.use(analyticsRouter);
 app.use(clientFormsRouter);
+app.use(createClientMailRouter());
 app.use(registrationsRouter);
 
 // --- API Endpoints ---

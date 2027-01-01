@@ -151,3 +151,12 @@ GoCardless dashboard after that.
   `node-cron`'s dependency on `uuid` \<11.1.1 (buffer-bounds check on an API
   path `node-cron` doesn't use). A fix requires a breaking `node-cron` major
   bump; left as-is for now.
+
+## Booking emails for client sites
+
+`POST /api/mail/<client>` lets a client's own booking server send emails from
+Branch's mailbox in the client's name (`backend/routes/clientMail.js`). Fresh
+Fadez uses it for confirmations and cancellations. The key is a random secret
+of at least 32 characters: `FRESHFADEZ_MAIL_KEY` here, `MAIL_KEY` on the client's
+server. Without it the route refuses everything. At most 200 emails per client
+per day, because all clients share one Gmail mailbox. Nothing is stored.
